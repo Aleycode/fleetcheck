@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# ham Portal exportlari: plaka ve surucu adi icerir, asla commit edilmez
+data/raw/
+*.xlsx
+data/out/
+*.egg-info/
+# labels that name the unit's workshops
+ontology/local.ttl
