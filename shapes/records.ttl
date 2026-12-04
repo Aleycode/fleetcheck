@@ -1,0 +1,32 @@
+@prefix fleet: <https://github.com/Aleycode/fleetcheck/ns#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Data-quality gate: what a fault record must look like before any rule
+# reasons over it.
+
+fleet:FaultRecordShape a sh:NodeShape ;
+    sh:targetClass fleet:FaultRecord ;
+    sh:property [
+        sh:path fleet:vehicle ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fleet:Vehicle ;
+        sh:message "A fault record belongs to exactly one vehicle."@en ] ;
+    sh:property [
+        sh:path fleet:reportedAt ; sh:minCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "A fault record needs a readable date."@en ] ;
+    sh:property [
+        sh:path fleet:mileage ; sh:minCount 1 ; sh:datatype xsd:integer ;
+        sh:minInclusive 0 ; sh:maxInclusive 1500000 ;
+        sh:message "Mileage must be a whole number between 0 and 1,500,000 km."@en ] ;
+    sh:property [
+        sh:path fleet:hasComplaint ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "The description could not be linked to any concept of the taxonomy."@en ] ;
+    sh:sparql [
+        sh:message "Mileage runs backwards: an earlier record of the same vehicle has a higher mileage."@en ;
+        sh:prefixes fleet: ;
+        sh:select """
+            PREFIX fleet: <https://github.com/Aleycode/fleetcheck/ns#>
+            SELECT DISTINCT $this ?value WHERE {
+                $this fleet:vehicle ?vehicle ; fleet:mileage ?value ; fleet:reportedAt ?at .
+                ?earlier fleet:vehicle ?vehicle ; fleet:mileage ?before ; fleet:reportedAt ?earlierAt .
+                FILTER (?earlierAt < ?at && ?before > ?value)
+            }""" ] .
