@@ -1,0 +1,292 @@
+@prefix fleet: <https://github.com/Aleycode/fleetcheck/ns#> .
+@prefix c:     <https://github.com/Aleycode/fleetcheck/concept/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+
+# Fault taxonomy of the ambulance fleet, built from the wording the stations
+# actually use in the Portal's free-text description field.
+#
+#   skos:prefLabel    the name shown in reports
+#   skos:altLabel     other correct ways of saying it
+#   skos:hiddenLabel  misspellings and softened stems ("lastiği" -> "lastig")
+#
+# The matcher reads every label from this file; adding a label here is all it
+# takes to teach the system a new wording.
+
+c:components a skos:ConceptScheme ; skos:prefLabel "Sistemler ve parçalar"@tr .
+c:symptoms   a skos:ConceptScheme ; skos:prefLabel "Belirtiler"@tr .
+c:locations  a skos:ConceptScheme ; skos:prefLabel "Konumlar"@tr .
+c:notes      a skos:ConceptScheme ; skos:prefLabel "Servis ve sevk notları"@tr .
+
+# ───────────────────────── Systems (top concepts) ─────────────────────────
+
+c:Fren a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Fren sistemi"@tr ; skos:altLabel "fren"@tr ; skos:hiddenLabel "firen" ;
+    fleet:safetyCritical true ; fleet:isFault true .
+c:LastikJant a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Lastik ve jant"@tr ;
+    fleet:safetyCritical true ; fleet:isFault true .
+c:YuruyenAksam a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Yürüyen aksam ve direksiyon"@tr ; skos:altLabel "yürüyen aksam"@tr ;
+    fleet:safetyCritical true ; fleet:isFault true .
+c:UyariDonanimi a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Siren ve uyarı donanımı"@tr ;
+    fleet:safetyCritical true ; fleet:isFault true .
+c:MotorSistemi a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Motor"@tr ; skos:altLabel "motor"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:Aktarma a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Aktarma organları"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:Elektrik a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Elektrik ve aydınlatma"@tr ; skos:altLabel "elektrik"@tr ; skos:hiddenLabel "elektirik" ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:Iklimlendirme a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Klima ve ısıtma"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:KapiBasamak a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Kapı ve basamak"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:KaportaCam a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Kaporta ve cam"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:HastaKabini a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Hasta kabini"@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:TibbiCihaz a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Tıbbi cihaz"@tr ;
+    skos:note "Biyomedikal biriminin işi; araç bakım biriminin değil."@tr ;
+    fleet:safetyCritical false ; fleet:isFault true .
+c:PlanliIslem a skos:Concept ; skos:topConceptOf c:components ; skos:inScheme c:components ;
+    skos:prefLabel "Planlı işlem"@tr ;
+    skos:note "Arıza değil; kronik arıza kurallarına girmez."@tr ;
+    fleet:safetyCritical false ; fleet:isFault false .
+
+# ───────────────────────── Components ─────────────────────────
+
+# Fren
+c:FrenBalatasi a skos:Concept ; skos:inScheme c:components ; skos:broader c:Fren ;
+    skos:prefLabel "Fren balatası"@tr ; skos:altLabel "balata"@tr, "fren balata"@tr .
+c:FrenDiski a skos:Concept ; skos:inScheme c:components ; skos:broader c:Fren ;
+    skos:prefLabel "Fren diski"@tr ; skos:altLabel "disk"@tr, "fren disk"@tr .
+c:ElFreni a skos:Concept ; skos:inScheme c:components ; skos:broader c:Fren ;
+    skos:prefLabel "El freni"@tr ; skos:altLabel "park freni"@tr, "el fren"@tr, "park fren"@tr .
+c:FrenHortumu a skos:Concept ; skos:inScheme c:components ; skos:broader c:Fren ;
+    skos:prefLabel "Fren hortumu"@tr ; skos:altLabel "fren hortum"@tr .
+c:AbsEsp a skos:Concept ; skos:inScheme c:components ; skos:broader c:Fren ;
+    skos:prefLabel "ABS / ESP"@tr ; skos:altLabel "abs"@tr, "esp"@tr .
+
+# Lastik ve jant
+c:Lastik a skos:Concept ; skos:inScheme c:components ; skos:broader c:LastikJant ;
+    skos:prefLabel "Lastik"@tr ; skos:altLabel "teker"@tr, "tekerlek"@tr ; skos:hiddenLabel "lastig" .
+c:Jant a skos:Concept ; skos:inScheme c:components ; skos:broader c:LastikJant ;
+    skos:prefLabel "Jant"@tr .
+c:Stepne a skos:Concept ; skos:inScheme c:components ; skos:broader c:LastikJant ;
+    skos:prefLabel "Stepne"@tr .
+
+# Yürüyen aksam ve direksiyon
+c:OnTakim a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Ön takım"@tr ; skos:altLabel "takım"@tr ; skos:hiddenLabel "on tk", "on takin" .
+c:Koruk a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Hava körüğü"@tr ; skos:altLabel "körük"@tr, "hava süspansiyon"@tr .
+c:Amortisor a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Amortisör"@tr ; skos:altLabel "süspansiyon"@tr, "denge kol"@tr ; skos:hiddenLabel "suspansyon" .
+c:Rot a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Rot"@tr ; skos:altLabel "rotil"@tr, "rot balans"@tr .
+c:Direksiyon a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Direksiyon"@tr .
+c:Porya a skos:Concept ; skos:inScheme c:components ; skos:broader c:YuruyenAksam ;
+    skos:prefLabel "Porya ve bilya"@tr ; skos:altLabel "porya"@tr, "bilya"@tr, "salıncak"@tr .
+
+# Siren ve uyarı donanımı
+c:TepeSiren a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDonanimi ;
+    skos:prefLabel "Tepe siren"@tr ; skos:altLabel "siren"@tr, "tepe lambası"@tr, "tepe lamba"@tr, "tepe"@tr ; skos:hiddenLabel "sren" .
+c:Cakar a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDonanimi ;
+    skos:prefLabel "Çakar"@tr .
+c:Anons a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDonanimi ;
+    skos:prefLabel "Anons ve mikrofon"@tr ; skos:altLabel "anons"@tr, "mikrofon"@tr, "telsiz"@tr, "mayk"@tr, "horn"@tr ;
+    skos:note "MAYK: istasyonların anons/siren ünitesi için kullandığı ad (birimle doğrulanacak)."@tr .
+
+# Motor
+c:MotorYagi a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Motor yağı"@tr ; skos:altLabel "yağ"@tr .
+c:Sogutma a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Soğutma sistemi"@tr ;
+    skos:altLabel "radyatör"@tr, "antifriz"@tr, "hararet"@tr, "motor suyu"@tr, "motor su"@tr, "su eksiltiyor"@tr, "devirdaim"@tr, "su kaçağı"@tr, "su boşalttı"@tr, "su ikaz"@tr .
+c:Kayis a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Kayış ve gergi"@tr ; skos:altLabel "kayış"@tr, "gergi"@tr .
+c:Turbo a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Turbo"@tr .
+c:Enjektor a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Enjektör"@tr .
+c:Calistirma a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Marş ve çalıştırma"@tr ;
+    skos:altLabel "marş"@tr, "araç çalışmıyor"@tr, "araç çalışmadı"@tr, "çalışmıyor araç"@tr, "stop etti"@tr, "stop ediyor"@tr .
+c:Egzoz a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Egzoz ve emisyon"@tr ;
+    skos:altLabel "egzoz"@tr, "adblue"@tr, "dpf"@tr, "partikül"@tr ; skos:hiddenLabel "egsoz", "eksoz", "egzos", "ezsoz", "ad blue" .
+c:Yakit a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
+    skos:prefLabel "Yakıt sistemi"@tr ; skos:altLabel "yakıt"@tr, "mazot"@tr .
+
+# Aktarma organları
+c:Debriyaj a skos:Concept ; skos:inScheme c:components ; skos:broader c:Aktarma ;
+    skos:prefLabel "Debriyaj"@tr ; skos:altLabel "baskı balata"@tr .
+c:Sanziman a skos:Concept ; skos:inScheme c:components ; skos:broader c:Aktarma ;
+    skos:prefLabel "Şanzıman ve vites"@tr ; skos:altLabel "şanzıman"@tr, "vites"@tr .
+c:Aks a skos:Concept ; skos:inScheme c:components ; skos:broader c:Aktarma ;
+    skos:prefLabel "Aks, şaft ve diferansiyel"@tr ; skos:altLabel "aks"@tr, "şaft"@tr, "diferansiyel"@tr .
+
+# Elektrik ve aydınlatma
+c:Aku a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Akü"@tr ; skos:altLabel "takviye"@tr ; skos:hiddenLabel "takvye" .
+c:Sarj a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Şarj sistemi"@tr ; skos:altLabel "şarj"@tr, "alternatör"@tr, "dinamo"@tr .
+c:Far a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Far"@tr ; skos:altLabel "kısa far"@tr, "uzun far"@tr, "sis farı"@tr, "sis"@tr .
+c:StopLambasi a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Stop ve park lambası"@tr ;
+    skos:altLabel "stop"@tr, "park lambası"@tr, "park"@tr, "fren lambası"@tr, "fren lamba"@tr, "park lamba"@tr, "geri vites lambası"@tr .
+c:Sinyal a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Sinyal"@tr ; skos:altLabel "dörtlü"@tr .
+c:Ampul a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Ampul"@tr ; skos:hiddenLabel "ampül" .
+c:Gosterge a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Gösterge paneli"@tr ; skos:altLabel "gösterge"@tr, "pano"@tr .
+c:Korna a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Korna"@tr .
+c:Silecek a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Silecek"@tr ; skos:altLabel "cam suyu"@tr, "fıskiye"@tr ; skos:hiddenLabel "silicek", "sileceg" .
+c:Tesisat a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Elektrik tesisatı"@tr ; skos:altLabel "tesisat"@tr, "sigorta"@tr, "kablo"@tr, "soket"@tr, "master"@tr, "sensör"@tr ; skos:hiddenLabel "kaplo" .
+c:Anahtar a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Anahtar ve kumanda"@tr ; skos:altLabel "anahtar"@tr, "kumanda"@tr .
+c:Multimedya a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Kamera ve radyo"@tr ;
+    skos:altLabel "kamera"@tr, "radyo"@tr, "hoparlör"@tr, "geri görüş"@tr ; skos:hiddenLabel "camera", "hopörler" .
+c:Airbag a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
+    skos:prefLabel "Hava yastığı (SRS)"@tr ; skos:altLabel "srs"@tr, "airbag"@tr .
+
+# Klima ve ısıtma
+c:Klima a skos:Concept ; skos:inScheme c:components ; skos:broader c:Iklimlendirme ;
+    skos:prefLabel "Klima"@tr ; skos:altLabel "üfleme"@tr ; skos:hiddenLabel "kilima" .
+c:Kalorifer a skos:Concept ; skos:inScheme c:components ; skos:broader c:Iklimlendirme ;
+    skos:prefLabel "Kalorifer"@tr ; skos:altLabel "ısıtma"@tr .
+c:Webasto a skos:Concept ; skos:inScheme c:components ; skos:broader c:Iklimlendirme ;
+    skos:prefLabel "Webasto"@tr ; skos:hiddenLabel "vebasto", "webosto", "webosta", "vebosta" .
+
+# Kapı ve basamak
+c:SurguluKapi a skos:Concept ; skos:inScheme c:components ; skos:broader c:KapiBasamak ;
+    skos:prefLabel "Sürgülü kapı"@tr ; skos:altLabel "sürgülü"@tr, "sürgü"@tr .
+c:Kapi a skos:Concept ; skos:inScheme c:components ; skos:broader c:KapiBasamak ;
+    skos:prefLabel "Kapı"@tr ; skos:altLabel "kilit"@tr .
+c:Basamak a skos:Concept ; skos:inScheme c:components ; skos:broader c:KapiBasamak ;
+    skos:prefLabel "Basamak"@tr .
+c:Kaput a skos:Concept ; skos:inScheme c:components ; skos:broader c:KapiBasamak ;
+    skos:prefLabel "Kaput"@tr .
+
+# Kaporta ve cam
+c:Kaporta a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
+    skos:prefLabel "Kaporta"@tr ;
+    skos:altLabel "tampon"@tr, "çamurluk"@tr, "boya"@tr, "mhtk"@tr, "tutanak"@tr, "kısım"@tr, "köşe"@tr, "çürük"@tr ;
+    skos:hiddenLabel "tutanag" .
+c:Ayna a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
+    skos:prefLabel "Ayna"@tr .
+c:Cam a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
+    skos:prefLabel "Cam"@tr .
+
+# Hasta kabini
+c:Kabin a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Kabin"@tr ; skos:altLabel "arka kabin"@tr, "hasta kabini"@tr, "kasa"@tr .
+c:Sedye a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Sedye"@tr .
+c:KabinAydinlatma a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Kabin aydınlatması"@tr ; skos:altLabel "aydınlatma"@tr .
+c:Inverter a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "İnverter"@tr ; skos:hiddenLabel "invertör", "invertor" .
+c:Koltuk a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Koltuk"@tr ; skos:hiddenLabel "koltug" .
+c:EmniyetKemeri a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Emniyet kemeri"@tr ; skos:altLabel "kemer"@tr, "emniyet kemer"@tr .
+c:Dolap a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Dolap ve çekmece"@tr ; skos:altLabel "dolap"@tr, "çekmece"@tr .
+c:Zemin a skos:Concept ; skos:inScheme c:components ; skos:broader c:HastaKabini ;
+    skos:prefLabel "Zemin"@tr .
+
+# Tıbbi cihaz
+c:Aspirator a skos:Concept ; skos:inScheme c:components ; skos:broader c:TibbiCihaz ;
+    skos:prefLabel "Aspiratör"@tr .
+c:Defibrilator a skos:Concept ; skos:inScheme c:components ; skos:broader c:TibbiCihaz ;
+    skos:prefLabel "Defibrilatör"@tr ; skos:altLabel "defi"@tr .
+c:Oksijen a skos:Concept ; skos:inScheme c:components ; skos:broader c:TibbiCihaz ;
+    skos:prefLabel "Oksijen sistemi"@tr ; skos:altLabel "oksijen"@tr .
+c:Biyomedikal a skos:Concept ; skos:inScheme c:components ; skos:broader c:TibbiCihaz ;
+    skos:prefLabel "Biyomedikal"@tr .
+
+# Planlı işlem
+c:PeriyodikBakim a skos:Concept ; skos:inScheme c:components ; skos:broader c:PlanliIslem ;
+    skos:prefLabel "Periyodik bakım"@tr ; skos:altLabel "bakım"@tr ; skos:hiddenLabel "peryodik bakım", "peryodik" .
+c:Muayene a skos:Concept ; skos:inScheme c:components ; skos:broader c:PlanliIslem ;
+    skos:prefLabel "Muayene"@tr ; skos:hiddenLabel "muyene" .
+
+# ───────────────────────── Symptoms ─────────────────────────
+
+c:Ses a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Ses"@tr ;
+    skos:altLabel "gürültü"@tr, "uğultu"@tr, "vuruntu"@tr, "ıslık"@tr, "sürtme"@tr, "vurma"@tr, "tıkırtı"@tr .
+c:Ikaz a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "İkaz lambası"@tr ; skos:altLabel "ikaz"@tr, "uyarı"@tr, "check"@tr .
+c:Hasar a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Hasar"@tr ;
+    skos:altLabel "kırık"@tr, "çatlak"@tr, "deforme"@tr, "ezik"@tr, "yamuk"@tr, "kopmuş"@tr, "kopuk"@tr, "çizik"@tr ;
+    fleet:impliesComponent c:Kaporta .
+c:Kacak a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Kaçak"@tr ;
+    skos:altLabel "kaçırıyor"@tr, "damlatıyor"@tr, "akıtıyor"@tr, "eksiltiyor"@tr, "eksik"@tr, "sızıntı"@tr ;
+    skos:hiddenLabel "kacag" .
+c:Calismiyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Çalışmıyor"@tr ;
+    skos:altLabel "arıza"@tr, "arızalı"@tr, "bozuk"@tr, "çalışmadı"@tr, "sorunu"@tr .
+c:Yanmiyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Yanmıyor"@tr ; skos:altLabel "sönük"@tr, "sönüyor"@tr .
+c:Patlak a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Patlak"@tr ; skos:altLabel "inik"@tr, "çivi"@tr ;
+    fleet:impliesComponent c:Lastik .
+c:Sogutmuyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Soğutmuyor"@tr ; skos:altLabel "ısıtmıyor"@tr, "üflemiyor"@tr ;
+    fleet:impliesComponent c:Klima .
+c:AcilipKapanmiyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Açılmıyor / kapanmıyor"@tr ;
+    skos:altLabel "açılmıyor"@tr, "kapanmıyor"@tr, "kilitli kalıyor"@tr, "takılıyor"@tr, "sıkışıyor"@tr, "kilitlenmiyor"@tr ;
+    fleet:impliesComponent c:Kapi .
+c:Titreme a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Titreme"@tr ; skos:altLabel "titriyor"@tr, "sallanıyor"@tr, "boşluk"@tr .
+c:GucKaybi a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Güç kaybı"@tr ; skos:altLabel "çekiş"@tr, "devir kaybı"@tr, "çekmiyor"@tr ;
+    fleet:impliesComponent c:MotorSistemi .
+c:KokuDuman a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Koku / duman"@tr ; skos:altLabel "koku"@tr, "duman"@tr, "yanık"@tr .
+c:SuAliyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Su alıyor"@tr ;
+    fleet:impliesComponent c:Kabin .
+c:Tutmuyor a skos:Concept ; skos:inScheme c:symptoms ;
+    skos:prefLabel "Tutmuyor"@tr ; skos:altLabel "kayıyor"@tr .
+
+# ───────────────────────── Locations ─────────────────────────
+
+c:Sag  a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Sağ"@tr .
+c:Sol  a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Sol"@tr .
+c:On   a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Ön"@tr .
+c:Arka a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Arka"@tr .
+c:Ust  a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Üst"@tr .
+c:Alt  a skos:Concept ; skos:inScheme c:locations ; skos:prefLabel "Alt"@tr .
+
+# ───────────────────────── Workshop and dispatch notes ─────────────────────────
+# Not faults: where the vehicle was sent and how. A segment that holds only
+# such a note is neither a complaint nor an unlinked wording.
+
+c:ServisNotu a skos:Concept ; skos:inScheme c:notes ;
+    skos:prefLabel "Servis notu"@tr ;
+    skos:altLabel "kademe"@tr .
+# The names of the workshops the unit works with are kept in ontology/local.ttl,
+# which git ignores; the taxonomy loads every .ttl file of this folder.
+c:CekiciNotu a skos:Concept ; skos:inScheme c:notes ;
+    skos:prefLabel "Çekici ile sevk"@tr ; skos:altLabel "çekici"@tr, "yol yardım"@tr .

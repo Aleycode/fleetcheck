@@ -1,0 +1,60 @@
+@prefix fleet: <https://github.com/Aleycode/fleetcheck/ns#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Core vocabulary of the fleet fault knowledge graph.
+
+fleet:Vehicle      a owl:Class ; rdfs:label "Vehicle"@en ;
+    rdfs:comment "An ambulance of the fleet, identified only by an anonymised code."@en .
+fleet:FaultRecord  a owl:Class ; rdfs:label "Fault record"@en ;
+    rdfs:comment "One row of the Portal fault list: a vehicle sent to the workshop on a date at a mileage."@en .
+fleet:Complaint    a owl:Class ; rdfs:label "Complaint"@en ;
+    rdfs:comment "One thing the free-text description says is wrong: a component, optionally a symptom and a location."@en .
+fleet:Finding      a owl:Class ; rdfs:label "Finding"@en ;
+    rdfs:comment "A conclusion inferred by a rule, never typed by a clerk."@en .
+fleet:ChronicFault         a owl:Class ; rdfs:subClassOf fleet:Finding ; rdfs:label "Chronic fault"@en .
+fleet:RepeatAfterRepair    a owl:Class ; rdfs:subClassOf fleet:Finding ; rdfs:label "Repeat after repair"@en .
+fleet:SafetyCriticalFault  a owl:Class ; rdfs:label "Safety-critical fault"@en .
+fleet:OpenSafetyCriticalFault a owl:Class ; rdfs:subClassOf fleet:SafetyCriticalFault ;
+    rdfs:label "Open safety-critical fault"@en .
+
+fleet:vehicle        a owl:ObjectProperty ;   rdfs:domain fleet:FaultRecord ; rdfs:range fleet:Vehicle .
+fleet:hasComplaint   a owl:ObjectProperty ;   rdfs:domain fleet:FaultRecord ; rdfs:range fleet:Complaint .
+fleet:aboutComponent a owl:ObjectProperty ;   rdfs:domain fleet:Complaint ;   rdfs:range skos:Concept .
+fleet:hasSymptom     a owl:ObjectProperty ;   rdfs:domain fleet:Complaint ;   rdfs:range skos:Concept .
+fleet:hasLocation    a owl:ObjectProperty ;   rdfs:domain fleet:Complaint ;   rdfs:range skos:Concept .
+fleet:concernsSystem a owl:ObjectProperty ;   rdfs:comment "Inferred: the top-level system a record's complaints fall under."@en .
+fleet:impliesComponent a owl:ObjectProperty ; rdfs:comment "A symptom that names its component when the text names none (a 'flat' is a tyre)."@en .
+fleet:aboutVehicle   a owl:ObjectProperty ;   rdfs:domain fleet:Finding ; rdfs:range fleet:Vehicle .
+fleet:aboutSystem    a owl:ObjectProperty ;   rdfs:domain fleet:Finding ; rdfs:range skos:Concept .
+fleet:basedOn        a owl:ObjectProperty ;   rdfs:domain fleet:Finding ; rdfs:range fleet:FaultRecord .
+fleet:inferredBy     a owl:ObjectProperty ;   rdfs:comment "The rule that produced a finding."@en .
+
+fleet:mileage        a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fleet:reportedAt     a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fleet:status         a owl:DatatypeProperty ; rdfs:range xsd:string .
+fleet:brand          a owl:DatatypeProperty ; rdfs:range xsd:string .
+fleet:matchMethod    a owl:DatatypeProperty ; rdfs:comment "exact, stem, fuzzy or implied."@en .
+fleet:matchScore     a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+fleet:safetyCritical a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+fleet:isFault        a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
+    rdfs:comment "false for planned work such as periodic maintenance."@en .
+fleet:recordCount    a owl:DatatypeProperty ; rdfs:range xsd:integer .
+
+fleet:Rule       a owl:Class ; rdfs:label "Rule"@en ;
+    rdfs:comment "An inference rule registered in Python and run as a SPARQL CONSTRUCT query."@en .
+fleet:dayNumber  a owl:DatatypeProperty ; rdfs:range xsd:integer ;
+    rdfs:comment "The report date as a day count, so rules can subtract dates."@en .
+
+# Provenance: findings and runs are described with PROV-O.
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+fleet:basedOn    rdfs:subPropertyOf prov:wasDerivedFrom .
+fleet:CheckRun   a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Check run"@en ;
+    rdfs:comment "One execution of the tool on one export."@en .
+fleet:Export     a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Export"@en ;
+    rdfs:comment "A Portal fault list, known only by the SHA-256 of its bytes."@en .
+fleet:sha256     a owl:DatatypeProperty ; rdfs:range xsd:string .
+fleet:toolVersion a owl:DatatypeProperty ; rdfs:range xsd:string .
