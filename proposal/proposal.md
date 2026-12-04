@@ -1,4 +1,4 @@
-# Consistency checker for ambulance maintenance and mileage records
+# Fault knowledge graph for the ambulance fleet: from free-text fault notes to findings
 
 SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF software-development profile · Self-assessed grade 99.5/100
 
@@ -12,10 +12,10 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 
 | Module or feature | Kind | What it does | Delivers epic | Responsible member | Second member |
 | --- | --- | --- | --- | --- | --- |
-| Export importer and graph builder | Module | Reads the vehicle, maintenance, fault and mileage-history exports from the Portal database with openpyxl and pandas, anonymises them and turns every row into RDF with RDFLib | Bring the Portal's vehicle records into one checkable graph | Aleyna Cebeci · 2100002803 |  |
-| Rule set and validator | Module | Holds the SHACL shapes for the consistency rules and the SKOS scheme of fault types, runs pySHACL and collects every violation with its severity | Find and report every contradictory record | Aleyna Cebeci · 2100002803 |  |
-| Report and correction proposal | Feature | Writes the violation report as HTML and CSV, the correction-proposal file and the PROV-O record of each run | Find and report every contradictory record | Aleyna Cebeci · 2100002803 |  |
-| Early-warning panel | Feature | FastAPI page that shows violations per vehicle, the monthly trend and the vehicles whose periodic maintenance is due soon | Warn before a periodic maintenance is missed | Aleyna Cebeci · 2100002803 |  |
+| Export importer and graph builder | Module | Reads the Portal fault list (.xlsx) with openpyxl, checks the required columns, replaces each plate with a keyed hash and builds the RDF graph of vehicles, fault records and complaints with RDFLib | Turn the free-text fault notes into a graph of concepts | Aleyna Cebeci · 2100002803 |  |
+| Fault taxonomy and text linker | Module | Holds the SKOS taxonomy of systems, components, symptoms and locations, and links each free-text fault note to its concepts by exact, Turkish-suffix and fuzzy matching, with a score for every link | Turn the free-text fault notes into a graph of concepts | Aleyna Cebeci · 2100002803 |  |
+| Rule engine and quality gate | Module | Registers inference rules with a Python decorator, runs them as SPARQL CONSTRUCT queries to a fixed point, and validates the records against SHACL shapes with pySHACL | Reason over the graph to find chronic, repeated and open safety-critical faults | Aleyna Cebeci · 2100002803 |  |
+| Findings report and review queue | Feature | Writes the run report from SPARQL queries, the provenance of every finding, and the list of unlinked wordings that a reviewer assigns to a concept so the taxonomy learns it | Report every finding with its evidence and let the taxonomy learn | Aleyna Cebeci · 2100002803 |  |
 
 ### Process leads
 
@@ -36,12 +36,16 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 
 ### Work log
 
-2 entries; chain intact; head fingerprint 17aed2a9e422a40b5d9b479a73c74deb7d2ea50e8b24e44b4f97db5c35a7768d.
+6 entries; chain intact; head fingerprint 98edc610ba2ec722e2d2245fd909a5f5fb13f5c079c3c018b01852936f623436.
 
 | No. | Time (UTC) | Member | Process | Hours | What | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-10-17 18:43 | Aleyna Cebeci | Mission analysis | 2 | Chose the project topic, prepared the proposal draft in the Workbench and created the fleetcheck repository | https://github.com/Aleycode/fleetcheck |
 | 2 | 2026-10-17 19:13 | Aleyna Cebeci | Stakeholder needs and requirements | 2 | Met the maintenance unit head, exported the September fault list from the Portal, computed baseline numbers and completed the proposal | https://github.com/Aleycode/fleetcheck |
+| 3 | 2026-12-04 14:06 | Aleyna Cebeci | System analysis | 1.5 | Analysed the September fault list (1,702 records, 1,364 different wordings), found that the fault type exists only as free text and redefined the project as a fault knowledge graph | https://github.com/Aleycode/fleetcheck/blob/b82fcf15529e786180a77c5614ea9d5395b8c5f3/README.md |
+| 4 | 2026-12-04 14:07 | Aleyna Cebeci | Design definition | 2 | Designed the SKOS taxonomy of systems, components, symptoms and locations and the fleet ontology, and built the text linker that reads its labels from the graph | https://github.com/Aleycode/fleetcheck/commit/00bdd91991d0c6faafbaf1af86f8bc7affc6dee0 |
+| 5 | 2026-12-04 14:07 | Aleyna Cebeci | Implementation | 2.5 | Implemented the graph builder with hashed plates, six inference rules run as SPARQL CONSTRUCT queries, the SHACL shapes, the PROV-O run record and the report command | https://github.com/Aleycode/fleetcheck/commit/31ac79da63fea4eec0d7fed0015434697af33e18 |
+| 6 | 2026-12-04 14:08 | Aleyna Cebeci | Verification | 1 | Wrote 31 tests on synthetic rows, added the plate scan and GitHub Actions, and confirmed a green run on the pushed code | https://github.com/Aleycode/fleetcheck/actions/runs/47347401573 |
 
 ## 1. Mission
 
@@ -49,28 +53,28 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 
 | Customer (organisation or role) | Contact person or role | How and when you reached them | Relation | What they get from it |
 | --- | --- | --- | --- | --- |
-| İstanbul İl Ambulans Servisi Başhekimliği, Araç Bakım Onarım Birimi (Vehicle Maintenance and Repair Unit) | Head of the vehicle maintenance and repair unit (bakım onarım birim sorumlusu) | Face-to-face at the unit office on 17 October 2026; the developer works with the unit daily | Owner of the system | an automatic check of the vehicle records its clerks enter into the Portal, a monthly violation report and an early warning for periodic maintenance, so corrections stop depending on one developer reading the database by hand |
+| İstanbul İl Ambulans Servisi Başhekimliği, Araç Bakım Onarım Birimi (Vehicle Maintenance and Repair Unit) | Head of the vehicle maintenance and repair unit (bakım onarım birim sorumlusu) | Face-to-face at the unit office on 17 October 2026; the developer works with the unit daily | Owner of the system | a report of the fleet's faults for an exported month by system and component, with the vehicles that have a chronic fault, the repairs that did not hold and the safety-critical faults still open, taken from the fault notes its stations already type into the Portal; the tool stays outside the Portal |
 
 ### End users
 
 | User group (short name) | Who exactly | What they do with the system | How often | Device or channel |
 | --- | --- | --- | --- | --- |
-| Maintenance clerk | the clerks of the vehicle maintenance unit who enter maintenance, fault and mileage records for the ambulance fleet into the Portal | uploads the Portal export, reads the violation list and corrects the records it names in the Portal | Weekly | office desktop, browser and Excel |
-| Fleet supervisor | the supervisor of the vehicle maintenance unit who answers for the fleet's maintenance schedule | reads the monthly summary and the list of vehicles whose periodic maintenance is due | Monthly | office desktop browser |
+| Portal support developer | the software developer of the ambulance service who answers the maintenance unit's questions about its Portal records, today by reading them by hand | runs the tool on an exported fault list, reads the data-quality results, assigns the unlinked wordings of the review queue to a concept and prepares the findings report | Monthly | office desktop, a terminal window and Excel |
+| Fleet supervisor | the supervisor of the vehicle maintenance unit who answers for the fleet's availability | reads the findings report: faults by system, vehicles with a chronic fault, repairs that did not hold and open safety-critical faults | Monthly | the report as a document on an office desktop |
 
 ### Problem
 
-The vehicle maintenance unit of the İstanbul provincial health directorate records every fault, maintenance visit and mileage reading of the ambulance fleet in the Portal's maintenance module (Bakım Onarım). The module stores what is typed but checks nothing against the other records of the same vehicle. A vehicle's current mileage, the mileage written on a fault record and the mileage history are three separate fields, and they drift apart. Between 1 September and 1 October 2026 the unit entered 1,702 fault records for 536 of the fleet's 577 active vehicles. In 49 of those records the mileage written on the fault is lower than the mileage of the same vehicle's previous fault, so the vehicle's mileage runs backwards; 45 vehicles are affected, about 8 percent of the vehicles that had a fault that month. Two more records jump by over 30,000 km between consecutive faults. None of this is flagged by the module. Today an error is found only when the unit notices a wrong maintenance due date or a fault that cannot be opened because the stored mileage is too high, and it is corrected by a developer reading the database by hand, about 5 hours a month; the rest stay in the records. On 17 October 2026 the module's own dashboard shows 45 vehicles past their periodic maintenance mileage and 17 approaching it, with no warning sent to anyone. Each uncorrected error delays or hides a periodic maintenance, which for an ambulance means a vehicle that may be off the road when it is needed.
+The stations of the İstanbul ambulance service report every vehicle fault in the Portal's maintenance module (Araç Bakım Onarım). What is wrong with the vehicle is written only as free text. The fault list the unit exports has ten columns and none of them is a fault type. Between 1 September and 1 October 2026 the list holds 1,702 fault records for 536 of the fleet's 577 active vehicles, and their descriptions use 1,364 different wordings: 'FREN BALATA İKAZ', 'frenlerde ses var' and 'EL FRENİ TUTMUYOR' are three brake faults that share no column value. Because of this the unit cannot answer its own basic questions from the Portal: which system fails most, which vehicle keeps coming back with the same kind of fault, which repair did not hold, and which fault of a safety-critical system is still open. Today the answer depends on a developer reading the notes one by one. The records are also inconsistent: in 80 of the 1,702 records the mileage is lower than in an earlier record of the same vehicle, and in 5 it cannot be read as a number. For an ambulance, a brake or tyre fault that returns three times in a month and is seen by nobody as a pattern is a vehicle that may fail on a call.
 
 ### Mission statement
 
-Give the Maintenance clerk and the Fleet supervisor of the vehicle maintenance unit a tool that reads the Portal's vehicle export, checks every maintenance, fault and mileage record against a written set of consistency rules, lists each violation with the rule it breaks, and warns which vehicles are approaching their periodic maintenance, so that record errors are found the week they are made rather than when a maintenance is missed, and nobody has to read the database by hand.
+Give the Fleet supervisor of the vehicle maintenance unit and the Portal support developer who serves it a standalone tool that reads an export of the Portal's fault list, links every free-text fault note to the system, component, symptom and location it speaks of, and reasons over that hierarchy to list the vehicles with a chronic fault, the repairs that did not hold and the safety-critical faults still open, each finding with the records and the rule it rests on, so that patterns are seen in the month they form and nobody has to read the notes one by one.
 
 Origin: Owner stated
 
 ### Outcome
 
-A maintenance clerk uploads the weekly export and within a minute sees which records contradict each other and why; the fleet supervisor opens the panel and sees which ambulances are due for periodic maintenance in the next two weeks, without asking a developer to query the database.
+The fleet supervisor reads the report of a month and sees which systems fail most and which ambulances have a chronic or safety-critical problem, with the records behind each finding; the developer produces that report in minutes instead of reading the notes, sees which records have an impossible mileage and teaches the taxonomy the wordings it did not know.
 
 ## 2. Scope
 
@@ -78,103 +82,108 @@ A maintenance clerk uploads the weekly export and within a minute sees which rec
 
 | Area | Where it lives | How big it is today |
 | --- | --- | --- |
-| Import and knowledge graph | importer/ and graph/ | four Portal tables, 1,702 fault records in September 2026 for 577 active vehicles, no checks today |
-| Rules, report and correction proposals | rules/ and report/ | 49 backward-mileage records in September 2026, found by hand if at all |
-| Panel and early warning | web/ | 45 vehicles past periodic maintenance and 17 approaching it on 17 October 2026; no forecast or warning today |
+| Fault taxonomy and text linking | ontology/ and src/fleetcheck/ (text, taxonomy, matcher) | 1,702 fault notes in September 2026 with 1,364 different wordings; none is linked to a fault type today |
+| Knowledge graph, rules and quality gate | src/fleetcheck/ (graph, rules, validate) and shapes/ | no list of chronic or repeated faults exists today; 80 records with backward mileage and 5 with unreadable mileage in September 2026 |
+| Report and review queue | src/fleetcheck/ (report, cli) and data/out/ | no report by system or component today; the first prototype run left 110 wordings unlinked |
 
 ### Deliverables
 
 | Deliverable | Area | Layer | Kind |
 | --- | --- | --- | --- |
-| Importer that reads the vehicle, maintenance, fault and mileage-history exports and anonymises plates and names | Import and knowledge graph | Product layer | Functional |
-| Fleet ontology with a SKOS scheme of fault types and an RDF graph of all records | Import and knowledge graph | Product layer | Functional |
-| SHACL rule set with violation and warning severities, checked with pySHACL | Rules, report and correction proposals | Product layer | Functional |
-| Violation report (HTML and CSV), correction-proposal file and PROV-O record per run | Rules, report and correction proposals | Product layer | Functional |
-| A monthly export of about 1,700 fault records checked in under one minute | Rules, report and correction proposals | Product layer | Non-functional |
-| Web panel with violations per vehicle, monthly trend and periodic-maintenance forecast | Panel and early warning | Product layer | Functional |
-| Test suite, continuous integration and tagged releases on GitHub | Rules, report and correction proposals | Work layer | Non-functional |
+| SKOS taxonomy of the fleet's systems, components, symptoms and locations, with the stations' own wordings as labels | Fault taxonomy and text linking | Product layer | Functional |
+| Text linker that turns a free-text fault note into complaints (component, symptom, location) with a match method and score | Fault taxonomy and text linking | Product layer | Functional |
+| Importer that checks the export's columns, hashes plates and builds the RDF graph without driver, station or raw text | Knowledge graph, rules and quality gate | Product layer | Functional |
+| Rule engine with rules for system membership, safety-critical faults, chronic faults and repairs that did not hold | Knowledge graph, rules and quality gate | Product layer | Functional |
+| SHACL shapes for the records, checked with pySHACL: one vehicle, a readable date, a plausible mileage that does not run backwards | Knowledge graph, rules and quality gate | Product layer | Functional |
+| A month of about 1,700 fault records linked, reasoned over, validated and reported in under two minutes on an office desktop | Knowledge graph, rules and quality gate | Product layer | Non-functional |
+| Findings report with the records and rule behind every finding, and a review queue that feeds confirmed wordings back into the taxonomy | Report and review queue | Product layer | Functional |
+| Test suite on synthetic data, continuous integration and tagged releases on GitHub | Knowledge graph, rules and quality gate | Work layer | Non-functional |
 
 ### Exclusions
 
 | Left out | Why |
 | --- | --- |
-| Writing corrections back into the Portal database | the Portal is a live system used by the whole service; the tool proposes corrections and a clerk applies them in the Portal |
-| Driver, patient and personnel data | the rules need only vehicle, mileage and date fields, and personal data would bring the KVKK duties into the project |
-| Replacing the Portal's vehicle module or its screens | the unit keeps entering records where it does today; the tool runs beside the Portal on an export |
-| Predicting faults from sensor or telematics data | the fleet has no telematics feed; the forecast uses only the mileage history already recorded |
+| Installing the tool in the Portal or putting it into the unit's routine operation | this term delivers a standalone analysis tool that the developer runs on an export; whether the service adopts it is a later decision of the unit |
+| Writing anything back into the Portal database | the Portal is a live system used by the whole service; the tool reads an export and a person acts on its findings |
+| Driver, station, patient and personnel data, and the raw fault text in the graph | the findings need only the vehicle, the date, the mileage and the concepts; fault notes sometimes name a person, so the text itself stays out of the graph and the repository |
+| Invoices, replaced parts and part warranties | these tables need database access the project does not have this term; the graph model leaves room to add them later |
+| Forecasting the date a periodic maintenance falls due | the fault list does not carry the periodic maintenance mileage; the earlier plan's forecast needs the vehicle table |
+| Language-model or cloud text analysis of the fault notes | the notes may hold personal data and must not leave the unit's computer; linking uses the taxonomy's labels and local string matching only |
 
 ### Domain entities
 
 | Entity | What it is | Created? | Used? | Retired? |
 | --- | --- | --- | --- | --- |
-| Vehicle | an ambulance of the fleet, identified by an anonymised vehicle code, with its current mileage and periodic maintenance mileage | Created — no | Used — yes | Retired — no |
-| Mileage reading | one dated mileage value of a vehicle from the mileage history | Created — no | Used — yes | Retired — no |
-| Fault record | a reported fault of a vehicle with its date, mileage and fault type from the SKOS scheme | Created — no | Used — yes | Retired — no |
-| Maintenance visit | a periodic or corrective maintenance of a vehicle with its date, mileage and the fault it repaired, if any | Created — no | Used — yes | Retired — no |
-| Violation | one record that breaks one rule, with the rule, the severity and the values that contradict each other | Created — yes | Used — yes | Retired — yes |
-| Check run | one execution of the checker on one export, with its date, rule-set version and PROV-O record | Created — yes | Used — yes | Retired — no |
+| Vehicle | an ambulance of the fleet, identified only by a keyed hash of its plate, with its brand | Created — no | Used — yes | Retired — no |
+| Fault record | one row of the Portal fault list: a vehicle reported faulty on a date at a mileage, with a status | Created — no | Used — yes | Retired — no |
+| Complaint | one thing a fault note says is wrong: a component, and optionally a symptom and a location, with how it was matched | Created — yes | Used — yes | Retired — no |
+| Concept | a system, component, symptom or location of the SKOS taxonomy, with its labels and its place in the hierarchy | Created — yes | Used — yes | Retired — no |
+| Finding | a conclusion a rule infers, such as a chronic fault, with the vehicle, the system, the records it rests on and the rule | Created — yes | Used — yes | Retired — yes |
+| Rule | an inference rule with an identifier and a meaning, registered in Python and run as a SPARQL CONSTRUCT query | Created — yes | Used — yes | Retired — no |
+| Review item | a wording the linker could not assign, waiting for a reviewer to name its concept | Created — yes | Used — yes | Retired — yes |
 
 ### Project kinds
 
-Data quality and validation › Shape-based validation service. Stack layers they need: Engineering practice, Reasoning, Validation.
+Knowledge-graph application; Ontology engineering › Taxonomy or thesaurus. Stack layers they need: Data model, Query, Storage and serving, Engineering practice, Ontologies, Vocabularies and taxonomies.
 
 ### Semantic technologies, by stack layer
 
 - Data model: RDFLib
 - Engineering practice: SHACL continuous-integration gates
 - Governance and compliance: KVKK personal-data regime
+- Ontologies: OWL 2 Web Ontology Language
 - Provenance and metadata: PROV-O provenance ontology
 - Query: SPARQL 1.1 and 1.2
 - Serialisation: RDFLib
-- Storage and serving: Oxigraph
 - Validation: SHACL shapes, pySHACL, SHACL continuous-integration gates
 - Vocabularies and taxonomies: SKOS concept schemes
 
-RDFLib turns each export row into RDF statements about vehicles, readings, faults and visits, so the four Portal tables become one graph in which a vehicle's records can be compared. SHACL shapes, checked with pySHACL, state each consistency rule once, in a form the unit can read: a mileage reading may not be lower than the one before it, a repair may not be dated before its fault, a periodic maintenance mileage that is passed without a visit is a warning. A SKOS scheme holds the fault types, so 'motor' and 'MOTOR' are one concept. SPARQL queries over an Oxigraph store produce the report tables and the per-vehicle mileage rate used by the forecast. PROV-O records which export, which rule-set version and which run produced every report, so a correction can always be traced. The KVKK regime sets what the importer must strip before anything reaches the repository, and SHACL continuous-integration gates run the rules on every commit.
+The project's question cannot be asked without a hierarchy: a brake pad warning, a noisy brake and a handbrake that does not hold are one problem only if something knows that all three belong to the brake system. A SKOS concept scheme holds that knowledge: every system, component, symptom and location is a concept, skos:broader places a component under its system, and the stations' own wordings and misspellings are its altLabel and hiddenLabel values, so teaching the system a new wording is adding a label, not changing code. RDFLib builds the graph of vehicles, fault records and complaints in Python and reads the labels back for the text linker. SPARQL does the reasoning: each rule is a CONSTRUCT query, and the property path skos:broader* climbs from any component to its system, which a flat table cannot do without a join per level. A small OWL vocabulary names the classes and properties of the graph. SHACL shapes, checked with pySHACL, are the data-quality gate before any rule runs: one vehicle per record, a readable date, a mileage that is plausible and does not run backwards. PROV-O records which export and which rule produced each finding, so a finding can be traced to its records. The KVKK regime decides what the importer must leave out, and SHACL continuous-integration gates run the shapes on every commit.
 
 ## 3. Goals
 
 | Goal | Facing | Covers area | Why this goal |
 | --- | --- | --- | --- |
-| Every contradictory maintenance, fault or mileage record is listed with the rule it breaks within a week of being entered | Mission-facing | Rules, report and correction proposals | this is the change the maintenance unit asked for: errors found when made, not when a maintenance is missed |
-| The graph holds every vehicle, reading, fault and visit of the export, with each fault typed from the scheme | Scope-facing | Import and knowledge graph | a record missing from the graph is a record no rule can check |
-| The supervisor sees which vehicles are due for periodic maintenance and the monthly violation trend without a developer | Scope-facing | Panel and early warning | the panel is what turns a report into a weekly habit of the unit |
-| The tool never writes to the Portal and no personal data enters the graph, the reports or the repository | Containment-facing | Rules, report and correction proposals | the Portal is live and the KVKK regime applies; the checker must stay a reader |
+| The supervisor sees every month which vehicles have a chronic fault, which repairs did not hold and which safety-critical faults are open, each with its records | Mission-facing | Knowledge graph, rules and quality gate | this is what the unit cannot get from the Portal today and what keeps an ambulance from failing on a call |
+| Every fault note is linked to the system and component it speaks of, or is put in front of a person | Scope-facing | Fault taxonomy and text linking | a note that is not linked is a fault no rule can reason about |
+| Every finding and table of the report can be traced to its records and its rule, and unlinked wordings come back as taxonomy labels | Scope-facing | Report and review queue | a finding is worth acting on only if one can see why the tool says so, and the taxonomy must keep up with how stations write |
+| The tool never writes to the Portal, and no plate, name or raw fault text enters the graph, the reports in the repository or the repository itself | Containment-facing | Knowledge graph, rules and quality gate | the Portal is live and the KVKK regime applies; fault notes sometimes name a person |
 
 ### Specification
 
-The system reads the vehicle, maintenance, fault and mileage-history exports of the Portal as Excel or CSV files, replaces plates and names with codes, and builds an RDF graph of vehicles, mileage readings, fault records and maintenance visits, with fault types taken from a SKOS scheme. It validates the graph against a SHACL rule set in which each rule has a severity: mileage going backwards, a fault mileage above the vehicle's current mileage, a repair dated before its fault, a missing fault type and a periodic maintenance mileage that has been passed without a visit. It writes a report that names each violating record, the rule, the severity and the contradicting values, writes a correction-proposal file for the clerk, and records the run in PROV-O with the export's hash and the rule-set version. It computes each vehicle's average daily mileage from the history and forecasts the date its periodic maintenance falls due. A web panel shows violations per vehicle, the monthly trend and the vehicles due within a chosen number of days. When an export is missing a table or a required column, the tool stops and names the missing part instead of checking a partial graph.
+The system reads the Portal fault list as an .xlsx file with the columns No, Plaka, KM, Açıklama, Arıza Tarihi and Son Durum; when one is missing it stops, names the column and writes nothing. It replaces each plate with a keyed hash and leaves out the driver, the station and the raw description. It splits each description into complaints, folds Turkish letters and case, and links the words to concepts of a SKOS taxonomy by exact match, by Turkish suffix and by fuzzy match, longest label first and strongest evidence first; a symptom that belongs to one component implies it when no component is named. It builds an RDF graph of vehicles, fault records and complaints, and applies inference rules to a fixed point: a record concerns the system its components fall under; a fault in a safety-critical system is safety-critical, and open while its status is not closed; faults of one system on three or more days make it chronic for that vehicle; a closed fault whose system fails again within fourteen days did not hold. Planned work such as periodic maintenance is never a fault. It validates the records against SHACL shapes and reports mileage that is unreadable, implausible or lower than an earlier record of the same vehicle. It writes a report in which every table comes from a SPARQL query and every finding names its records and rule, and a review queue of the wordings it could not link; answers given in the queue are added to the taxonomy as labels. It describes each run in PROV-O with the hash of the export.
 
 ### Test scenarios
 
 | Kind | Scenario (Given / When / Then) |
 | --- | --- |
-| Nominal | Given an export in which vehicle A017 has a mileage reading of 84,300 followed by a fault recorded at 83,900, when the clerk runs the check, then the report lists the fault record under the rule 'mileage may not go backwards' with both values |
-| Rejection | Given an export in which the mileage-history table is missing, when the clerk runs the check, then the tool produces no report and says which table is missing |
-| Boundary | Given a vehicle whose periodic maintenance mileage equals its current mileage exactly, when the check runs, then the vehicle appears as due today and not as overdue |
-| Absent | Given a vehicle with no mileage reading at all, when the check runs, then the forecast for that vehicle says 'no history' instead of a date |
+| Nominal | Given a vehicle with the notes 'FREN BALATA İKAZ' on 1 September, 'EL FRENİ TUTMUYOR' on 8 September and 'ABS İKAZ' on 20 September, when the developer runs the tool, then the report lists one chronic fault for that vehicle in the brake system, based on those three records |
+| Rejection | Given an export in which the Açıklama column is missing, when the developer runs the tool, then it writes no graph and no report and names the missing column |
+| Boundary | Given a vehicle with three tyre faults entered on the same day, when the tool runs, then no chronic fault is inferred, because the rule counts different days and not records |
+| Absent | Given a record whose description is 'genel kontrol', when the tool runs, then the record gets no complaint, appears as a SHACL warning and its wording is written to the review queue |
 
 ### Use cases
 
-Maintenance clerk: upload export, read report, open a violation, download the correction proposal. Fleet supervisor: open panel, read monthly summary, read the due-soon list. Developer (me): add a rule, run the tests, tag a release.
+Portal support developer: run the tool on an export, read the data-quality results, open the review queue, assign a wording to a concept. Fleet supervisor: read the report, read faults by system, look up a chronic finding and its records. As the maintainer the developer also adds a rule, runs the tests and tags a release.
 
 ## 4. Objectives
 
 | Objective | Goal | Measured by | How exactly it is measured | Now | Target | Direction |
 | --- | --- | --- | --- | --- | --- | --- |
-| Contradictory records found within a week of entry | Every contradictory maintenance, fault or mileage record is listed with the rule it breaks within a week of being entered | Derived | violations found by the weekly run divided by the corrections the unit made in the same month, from the report files and the unit's correction list | 49 contradictory fault records in September 2026, found only when noticed | 100% of them found by the weekly run | Increase |
-| Records of the export present in the graph | The graph holds every vehicle, reading, fault and visit of the export, with each fault typed from the scheme | Counted | rows in the four export tables compared with the subjects of the matching type in the graph, by a SPARQL count after each import | 0% (no graph today) | 100% | Increase |
-| Hours a developer spends reading the database to find record errors | Every contradictory maintenance, fault or mileage record is listed with the rule it breaks within a week of being entered | Judged | hours per month recorded by the developer for manual correction work, before and after the tool | 5 hours a month | 1 hour a month | Decrease |
-| Vehicles whose periodic maintenance is passed without a visit | The supervisor sees which vehicles are due for periodic maintenance and the monthly violation trend without a developer | Counted | vehicles in the monthly report whose current mileage exceeds their periodic maintenance mileage with no visit recorded | 45 vehicles on 17 October 2026 | 0 | Decrease |
-| Personal data items and Portal writes | The tool never writes to the Portal and no personal data enters the graph, the reports or the repository | Counted | a regex scan of the repository, the graph and the reports for plates, names and identity numbers, and the absence of any database write statement in the code | 0 | 0 | Hold |
+| Fault records linked to at least one concept of the taxonomy | Every fault note is linked to the system and component it speaks of, or is put in front of a person | Counted | records with at least one complaint divided by all records of the export, by a SPARQL count after each run | 0% (the fault list has no fault type; 1,702 notes in September 2026) | 95% or more | Increase |
+| Links that a person of the unit judges correct | Every fault note is linked to the system and component it speaks of, or is put in front of a person | Judged | a random sample of 100 complaints of a run (fleetcheck sample), each marked right or wrong by the developer against the original note | not measured (no links exist today) | 90 of 100 or more | Increase |
+| Chronic-fault findings that a hand reading of their records confirms | The supervisor sees every month which vehicles have a chronic fault, which repairs did not hold and which safety-critical faults are open, each with its records | Judged | the records behind each chronic finding of a run read by hand by the developer; findings whose records do show the same system on three days divided by all chronic findings | no list exists today; nothing to confirm | 80% or more of the findings | Increase |
+| Findings that name their records and their rule | Every finding and table of the report can be traced to its records and its rule, and unlinked wordings come back as taxonomy labels | Counted | findings with at least one basedOn record and an inferredBy rule divided by all findings, by a SPARQL count | 0% (no findings today) | 100% | Increase |
+| Unlinked wordings left in the review queue after a run | Every finding and table of the report can be traced to its records and its rule, and unlinked wordings come back as taxonomy labels | Counted | rows of review_queue.xlsx for the same month's export, before and after the reviewed labels are added to the taxonomy with fleetcheck learn | 110 wordings in the first prototype run on September 2026 | 40 or fewer | Decrease |
+| Plates, names and raw fault text in the graph and the repository, and writes to the Portal | The tool never writes to the Portal, and no plate, name or raw fault text enters the graph, the reports in the repository or the repository itself | Counted | a regex scan of the graph and the repository for plates and for the export's driver names, and the absence of any database connection in the code | 0 | 0 | Hold |
 
 ### Activity model
 
-The clerk exports the four tables from the Portal and uploads them. The importer checks that every table and required column is present; if one is missing it stops and names it. Otherwise it anonymises plates and names, builds the graph and loads it into the store. The validator runs the SHACL rules; each violation is collected with its severity. The reporter writes the HTML and CSV report and the correction proposal, and records the run in PROV-O. The forecaster computes each vehicle's daily mileage rate and its due date. The panel reads the latest run and shows the summary; the clerk corrects the named records in the Portal and the next weekly run shows whether the violations are gone.
+The developer runs the tool on a fault list exported from the Portal. The tool checks the required columns; if one is missing it stops and names it. Otherwise it reads the rows one by one, hashes the plate, splits each description into complaints and links them to concepts; wordings it cannot link go to the review queue. It adds the records and complaints to the graph together with the taxonomy, then applies the rules round after round until a round adds nothing. It records the run and the export's hash, validates the records against the shapes, and writes the graph, the report and the review queue. The supervisor reads the findings; the developer assigns the queued wordings to concepts, adds them to the taxonomy with the learn command, and the next run links them.
 
 ### Sequence model
 
-The clerk sends the export files to the command-line tool. The tool asks the importer to parse and anonymise them and receives a graph. It sends the graph to the Oxigraph store, then asks pySHACL to validate the graph against the rule set and receives a validation report. It passes the report to the reporter, which queries the store with SPARQL for the contradicting values and writes the files. The reporter asks the provenance recorder to store the run. The panel, when opened by the supervisor, queries the store for the latest run, the per-vehicle counts and the forecast, and renders the page.
+The developer gives the export file to the command-line tool. The tool asks the reader for the rows and checks the header. It asks the taxonomy for its graph and labels, and passes each row to the graph builder, which asks the matcher for the complaints of the description and returns triples and statistics. The tool merges the data with the taxonomy graph and calls the rule engine, which sends each registered CONSTRUCT query to the graph and adds the new triples until none appear. It calls the provenance recorder, which adds the run, the export's hash and a link from every finding to the run. It calls the validator, which runs pySHACL with the shapes and returns the results. It passes the graph, the statistics and the results to the reporter, which queries the graph with SPARQL and returns the report text. The tool writes graph.ttl, report.md and review_queue.xlsx.
 
 ## 5. Backlog
 
@@ -184,101 +193,105 @@ Kind of development: Initial development
 
 | Epic | Pursues objective |
 | --- | --- |
-| Bring the Portal's vehicle records into one checkable graph | Records of the export present in the graph |
-| Find and report every contradictory record | Contradictory records found within a week of entry |
-| Warn before a periodic maintenance is missed | Vehicles whose periodic maintenance is passed without a visit |
+| Turn the free-text fault notes into a graph of concepts | Fault records linked to at least one concept of the taxonomy |
+| Reason over the graph to find chronic, repeated and open safety-critical faults | Chronic-fault findings that a hand reading of their records confirms |
+| Report every finding with its evidence and let the taxonomy learn | Findings that name their records and their rule |
 
 ### Stories
 
 | Epic | As a | I want | So that | Acceptance (Given / When / Then) | Category | Design concern | Value 1–10 | Time 1–10 | Risk 1–10 | Size 1–10 | Priority |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bring the Portal's vehicle records into one checkable graph | Maintenance clerk (end user) | to upload the four Portal exports in one step | I do not have to prepare anything by hand before the check | Given the four export files of a month, when I run the tool with the folder, then every row of every table is loaded and the tool prints how many vehicles, readings, faults and visits it read | New capability | Interface | 8 | 7 | 6 | 4 | 5.3 |
-| Bring the Portal's vehicle records into one checkable graph | İstanbul İl Ambulans Servisi Başhekimliği, Araç Bakım Onarım Birimi (Vehicle Maintenance and Repair Unit) (customer) | plates, driver names and personnel names removed before anything is stored | the unit's data can be used without KVKK exposure | Given an export with plates and names, when the importer runs, then the graph and every report contain only vehicle codes and no plate, name or identity number | Compliance | Data | 7 | 8 | 9 | 3 | 8 |
-| Find and report every contradictory record | Maintenance clerk (end user) | every record whose mileage goes backwards listed with both values | I can see at once which of the two readings is wrong | Given a vehicle whose fault mileage is lower than its previous reading, when the check runs, then the report lists that fault with the rule name, the previous reading and the fault mileage | New capability | Data | 10 | 8 | 7 | 5 | 5 |
-| Find and report every contradictory record | Maintenance clerk (end user) | a repair dated before its fault and a fault without a type to be flagged | the two most common typing errors are caught the same week | Given a maintenance visit dated before the fault it repairs, when the check runs, then the report lists the visit under the date rule as a violation and lists any untyped fault as a warning | New capability | Data | 8 | 6 | 6 | 4 | 5 |
-| Find and report every contradictory record | Maintenance clerk (end user) | a correction-proposal file I can follow in the Portal | I correct records without asking a developer | Given a report with violations, when the run finishes, then a CSV lists each record, the field to change and the proposed value, and the Portal itself is never written to | New capability | Interface | 9 | 6 | 5 | 4 | 5 |
-| Find and report every contradictory record | İstanbul İl Ambulans Servisi Başhekimliği, Araç Bakım Onarım Birimi (Vehicle Maintenance and Repair Unit) (customer) | every report to say which export and which rule version produced it | a disputed correction can be traced months later | Given a finished run, when the supervisor opens its record, then it shows the export's hash, the rule-set version, the date and the number of violations | New capability | Architecture | 6 | 4 | 6 | 3 | 5.3 |
-| Warn before a periodic maintenance is missed | Fleet supervisor (end user) | to see which vehicles are due for periodic maintenance in the next 14 days | I plan the workshop before a vehicle goes overdue | Given each vehicle's mileage history and periodic maintenance mileage, when I open the panel, then vehicles are listed with their forecast due date and those within 14 days are marked | New capability | User interface | 9 | 7 | 7 | 6 | 3.8 |
-| Warn before a periodic maintenance is missed | Fleet supervisor (end user) | a monthly trend of violations per vehicle | I can see whether the unit's records are getting better | Given at least two monthly runs, when I open the panel, then it shows violations per month and the five vehicles with the most violations | New capability | User interface | 6 | 4 | 4 | 4 | 3.5 |
+| Turn the free-text fault notes into a graph of concepts | Portal support developer (end user) | to run the tool on the fault list exactly as the Portal exports it | I do not have to prepare or clean the file by hand | Given the fault list of a month as exported, when I run the tool on it, then every row is read and the tool reports how many records it read and how many it linked | New capability | Interface | 8 | 7 | 5 | 3 | 6.7 |
+| Turn the free-text fault notes into a graph of concepts | İstanbul İl Ambulans Servisi Başhekimliği, Araç Bakım Onarım Birimi (Vehicle Maintenance and Repair Unit) (customer) | plates hashed and driver names, stations and raw fault text left out before anything is stored | the unit's data can be analysed without KVKK exposure | Given an export with plates and driver names, when the tool runs, then the graph contains only vehicle codes and no plate, name or description text | Compliance | Data | 7 | 8 | 9 | 2 | 12 |
+| Turn the free-text fault notes into a graph of concepts | Fleet supervisor (end user) | fault notes written in different words to be recognised as the same component and system | I can count faults by what is actually wrong | Given the notes 'ELEKTİRİK ARIZASI', 'frenlerde ses var' and 'SOL ARKA LASTİKTE ÇİVİ VAR', when the tool runs, then they are linked to the electrical system, the brake system and the tyre with the location left rear | New capability | Data | 10 | 8 | 8 | 6 | 4.3 |
+| Reason over the graph to find chronic, repeated and open safety-critical faults | Fleet supervisor (end user) | a list of vehicles whose same system failed on three or more days of the month | I call those vehicles in before the fault takes them off the road | Given a vehicle with three brake faults of different components on three days, when the tool runs, then a chronic fault for that vehicle and the brake system is listed with the three records | New capability | Architecture | 10 | 8 | 8 | 5 | 5.2 |
+| Reason over the graph to find chronic, repeated and open safety-critical faults | Fleet supervisor (end user) | to see closed faults whose system failed again within fourteen days | I can ask the workshop why the repair did not hold | Given a closed air-conditioning fault and another air-conditioning fault of the same vehicle eight days later, when the tool runs, then a repeat finding is listed with both records | New capability | Data | 8 | 6 | 6 | 4 | 5 |
+| Reason over the graph to find chronic, repeated and open safety-critical faults | Fleet supervisor (end user) | open faults of brake, tyre, steering and siren systems listed separately | no ambulance stays on duty with a safety-critical fault unnoticed | Given a brake fault whose status is not 'Görev Tamamlandı', when the tool runs, then the record is listed as an open safety-critical fault with its status | New capability | Data | 9 | 9 | 7 | 3 | 8.3 |
+| Reason over the graph to find chronic, repeated and open safety-critical faults | Portal support developer (end user) | records whose mileage is unreadable or lower than an earlier record of the same vehicle to be flagged | they can be corrected in the Portal and do not distort the findings | Given a vehicle with a record at 84,300 km and a later record at 83,900 km, when the tool runs, then the later record is reported under the rule 'mileage runs backwards' | New capability | Data | 7 | 6 | 5 | 3 | 6 |
+| Report every finding with its evidence and let the taxonomy learn | Fleet supervisor (end user) | every finding to show the records and the rule it rests on | I can check a finding before I act on it | Given a run with findings, when I open the report, then each finding names its vehicle code, its system, its records and the rule that inferred it | New capability | User interface | 8 | 5 | 6 | 4 | 4.8 |
+| Report every finding with its evidence and let the taxonomy learn | Portal support developer (end user) | the wordings the tool could not link in one list where I can name their concept | the tool understands them from the next run on | Given a wording in the review queue to which I assign a concept, when the tool runs again, then records with that wording are linked to the concept and the wording is no longer in the queue | New capability | Interface | 7 | 4 | 5 | 4 | 4 |
 
 ### Definition of done
 
 | Criterion | How it is checked |
 | --- | --- |
-| All tests pass in continuous integration | GitHub Actions run on every push, green before merge |
-| The sample export validates with no unexpected violation | pySHACL report of the sample attached to the run |
-| The story's acceptance criterion is shown working | a pytest test named after the story, or a recorded run |
-| No personal data in the repository | regex scan of the repository runs in continuous integration |
+| All tests pass in continuous integration | GitHub Actions runs pytest on every push; green before merge |
+| The story's acceptance criterion is shown working | a pytest test on synthetic rows named after the behaviour, or a recorded run |
+| The taxonomy and shapes parse and the sample graph conforms | the files load with RDFLib and pySHACL reports no violation on the synthetic sample in continuous integration |
+| No personal data in the repository | data/raw and data/out are ignored by git; a scan for plate patterns runs in continuous integration |
 
 ### Class model
 
-Vehicle has a code, a current mileage, a periodic maintenance mileage and many MileageReadings, FaultRecords and MaintenanceVisits. MileageReading has a date and a value. FaultRecord has a date, a mileage and a FaultType from the SKOS scheme. MaintenanceVisit has a date, a mileage, a kind (periodic or corrective) and an optional repaired FaultRecord. Rule has an identifier, a text, a severity and a SHACL shape. Violation links one record to one Rule with the contradicting values. CheckRun has a date, the export hash, the rule-set version and many Violations; it is a PROV-O activity that used the export and generated the report. Forecast belongs to a Vehicle and has a daily rate and a due date.
+Vehicle has a code and a brand and many FaultRecords. FaultRecord has a number, a date, a mileage, a status and many Complaints. Complaint has one component Concept, zero or more symptom and location Concepts, a match method (exact, stem, fuzzy or implied) and a score. Concept has a preferred label, alternative and hidden labels, a scheme (components, symptoms, locations, notes) and an optional broader Concept; a top-level component Concept is a system and carries the flags safety-critical and is-fault; a symptom Concept may imply a component. Rule has an identifier, a meaning and a CONSTRUCT query. Finding is inferred by one Rule, is about one Vehicle and one system Concept and is based on one or more FaultRecords; ChronicFault and RepeatAfterRepair are kinds of Finding. Violation links a FaultRecord to a shape message with a severity. ReviewItem holds a record number and an unlinked wording.
 
 ### Test cases
 
 | For story | Test case | Test data |
 | --- | --- | --- |
-| to upload the four Portal exports in one step | load the sample month and count vehicles, readings, faults and visits against the row counts | anonymised sample export of one month |
-| plates, driver names and personnel names removed before anything is stored | run the importer on a raw sample and scan the graph and reports for plates, names and identity numbers | a sample with ten synthetic plates and names |
-| every record whose mileage goes backwards listed with both values | a fault with a mileage lower than the previous reading appears in the report with both values | vehicle A017 with readings 84,300 and a fault at 83,900 |
-| a repair dated before its fault and a fault without a type to be flagged | a visit dated before its fault is a violation and an untyped fault is a warning | one visit dated two days before its fault; one fault with an empty type |
-| a correction-proposal file I can follow in the Portal | the correction CSV lists each violation with field and proposed value, and the code has no database write | the report of the sample month |
-| every report to say which export and which rule version produced it | the run record holds export hash, rule version, date and violation count | one finished run |
-| to see which vehicles are due for periodic maintenance in the next 14 days | vehicles within 14 days of their forecast due date are marked on the panel | three vehicles with known daily rates |
-| a monthly trend of violations per vehicle | two monthly runs give a two-point trend and a top-five list | two sample months |
+| to run the tool on the fault list exactly as the Portal exports it | run the command on a small generated .xlsx and check that graph.ttl, report.md and review_queue.xlsx are written; run it on a file without the Açıklama column and check that it stops | a synthetic two-row export built in the test |
+| plates hashed and driver names, stations and raw fault text left out before anything is stored | build the graph from a row with a plate and check that the serialised graph holds the hash and not the plate | one synthetic row with an invented plate |
+| fault notes written in different words to be recognised as the same component and system | link misspelt, suffixed and multi-part descriptions and compare component, symptom, location and method with the expected concepts | twelve synthetic descriptions in the stations' style |
+| a list of vehicles whose same system failed on three or more days of the month | three brake faults of different components on three days give one chronic fault; three periodic maintenances and three same-day faults give none | synthetic rows for two vehicles |
+| to see closed faults whose system failed again within fourteen days | a closed fault repeated after 8 days gives a repeat finding; one repeated after 27 days gives none | synthetic rows for two vehicles |
+| open faults of brake, tyre, steering and siren systems listed separately | an open brake fault is listed, a closed brake fault and an open air-conditioning fault are not | three synthetic rows |
+| records whose mileage is unreadable or lower than an earlier record of the same vehicle to be flagged | a later record with a lower mileage is a violation, a mileage typed as '12.500' is a violation, and the earlier record is not flagged | four synthetic rows |
+| every finding to show the records and the rule it rests on | every finding of a run has at least one basedOn record and one inferredBy rule | the graph of the chronic-fault test, with a recorded run |
+| the wordings the tool could not link in one list where I can name their concept | a wording is unlinked, a hidden label is added to its concept, and the same wording is then linked | the wording 'kedi gözü yanmıyor' |
 
 ### Architecture — Component diagram
 
-Component diagram: Importer (openpyxl, pandas) feeds Anonymiser (regex) feeds GraphBuilder (RDFLib); Store (Oxigraph) holds the graph; Validator (pySHACL) reads the rule set and the graph and emits violations; Reporter (Jinja2 templates, csv) and ProvenanceRecorder (RDFLib, PROV-O) write the outputs; Forecaster reads the store over SPARQL; Panel (FastAPI) reads the store and the latest run. The command-line entry point orders them; the Portal is outside the system and only its export files cross the boundary.
+Component diagram: the command-line entry point orders the components. Reader (openpyxl) yields rows; Taxonomy (RDFLib) loads ontology/*.ttl and answers label queries; Matcher (rapidfuzz) uses the Taxonomy's labels; GraphBuilder (RDFLib, hmac) uses the Matcher and emits the data graph; RuleEngine holds the registered rules and runs them on the merged graph; ProvenanceRecorder (hashlib, PROV-O) describes the run; Validator (pySHACL) reads shapes/*.ttl; Reporter queries the graph with SPARQL; Learner turns review-queue answers into labels. The taxonomy, the ontology and the shapes are files, not code: the Taxonomy and the Validator depend on them. The Portal is outside the system; only its export file crosses the boundary, and nothing flows back.
 
 ### Data — Class diagram
 
-Design-level class diagram: Vehicle, MileageReading, FaultRecord, MaintenanceVisit, FaultType, Rule, Violation, CheckRun and Forecast as in the class model. VehicleShape requires a code and a periodic maintenance mileage; ReadingShape requires a date and a non-negative value; FaultShape requires a FaultType from the scheme; VisitShape requires a date not earlier than its repaired fault; CheckRun is a prov:Activity that used the export entity and generated the report entity.
+Design-level class diagram of the graph. fleet:Vehicle (fleet:brand). fleet:FaultRecord (fleet:vehicle exactly one Vehicle, fleet:reportedAt xsd:dateTime, fleet:dayNumber, fleet:mileage xsd:integer, fleet:status, fleet:hasComplaint). fleet:Complaint (fleet:aboutComponent, fleet:hasSymptom, fleet:hasLocation to skos:Concept; fleet:matchMethod; fleet:matchScore). skos:Concept in the schemes components, symptoms, locations and notes, linked by skos:broader; top concepts carry fleet:safetyCritical and fleet:isFault; symptoms may carry fleet:impliesComponent. fleet:Finding with subclasses fleet:ChronicFault and fleet:RepeatAfterRepair (fleet:aboutVehicle, fleet:aboutSystem, fleet:basedOn FaultRecord, fleet:inferredBy Rule). fleet:CheckRun is a prov:Activity that prov:used a fleet:Export (known by its SHA-256) and the rules; every Finding prov:wasGeneratedBy a run, and fleet:basedOn is a sub-property of prov:wasDerivedFrom. Inferred on records: fleet:concernsSystem and the classes fleet:SafetyCriticalFault and fleet:OpenSafetyCriticalFault. FaultRecordShape constrains vehicle, date and mileage and carries the SPARQL constraint for backward mileage.
 
 ### Interface — Component diagram
 
-Component diagram of the boundaries: the command-line tool takes a folder with the four export files (vehicles, readings, faults, visits as .xlsx or .csv with named columns) and writes report.html, report.csv, corrections.csv and run.ttl into a dated folder; the panel exposes GET / for the summary, GET /vehicle/{code} for one vehicle's violations and forecast, and GET /runs/{id} for a run's provenance as JSON-LD. Nothing is written to the Portal.
+Component diagram of the boundaries. Input: one .xlsx file with the named columns No, Plaka, KM, Marka, Açıklama, Arıza Tarihi and Son Durum. Commands: 'fleetcheck run <export> [--out DIR] [--salt FILE]' returns 0 and writes graph.ttl (Turtle), report.md and review_queue.xlsx into the output folder, or returns 2 and names the missing column; 'fleetcheck sample <export>' writes 100 random links for judging by hand; 'fleetcheck learn <review_queue.xlsx>' adds the answered wordings to ontology/learned.ttl; 'fleetcheck explain "<text>"' prints how one description is read. The salt file keys the vehicle codes and stays on the unit's computer. Nothing is written to the Portal.
 
 ### User interface — design model
 
-Panel: a header with the date of the latest run and the violation count; a table of vehicles with code, violations, forecast due date and a 'due within 14 days' mark, sortable by each column; a monthly trend chart below; clicking a vehicle opens its violations with the rule text and the contradicting values. One page, readable on an office desktop browser without training.
+The report is one page with nine sections in a fixed order: linking summary; faults by system; most frequent components; chronic faults by system and the worst cases with vehicle code, brand, system and days; repairs that did not hold by system; open safety-critical faults by status; share of each brand's records by system; data-quality results; rules applied. Each finding row shows the vehicle code, never the plate. The review queue is a three-column Excel sheet (record, wording, concept) with a frozen header row and the third column left for the reviewer.
 
 ## 6. Course-specific
 
 ### Python libraries and course topics
 
-openpyxl and pandas read the Excel and CSV exports; regular expressions anonymise plates and names and scan the outputs; dataclasses and typing describe vehicles, readings, faults and visits; generators stream rows into the graph; a decorator times and logs each stage; a context manager opens and closes the Oxigraph store; concurrent.futures loads the four tables in parallel; argparse builds the command-line tool; logging writes the run log; pytest and GitHub Actions test every rule; RDFLib, pySHACL and Jinja2 build, validate and report the graph; FastAPI serves the panel. Course topics applied: object-oriented design, iterators and generators, decorators and context managers, regular expressions, concurrency, testing, packaging with pyproject and a command-line interface.
+RDFLib builds and queries the graph and runs the SPARQL rules; pySHACL validates the shapes; rapidfuzz scores misspelt words. openpyxl reads the Portal's Excel export row by row and writes the review queue and the judging sample as Excel sheets a person fills in. From the standard library: re folds and splits the Turkish text; hmac and hashlib turn plates into codes and fingerprint the export; dataclasses and typing describe labels, mentions, complaints, rules and violations; argparse builds the command line; logging reports each stage; pathlib handles files and folders; datetime parses dates. Course topics applied: the spreadsheet chapter (openpyxl, reading and writing workbooks); regular expressions for Turkish text, dates and the plate scan; files and paths; dictionaries and lists for the label index and the statistics; string methods; functions, generators (rows are yielded one at a time) and a decorator (@rule registers an inference rule); functools.lru_cache to remember word comparisons; classes and dataclasses; files and paths; exceptions for unreadable dates; testing with pytest on synthetic data; packaging with pyproject and a console script; continuous integration with GitHub Actions.
 
 ## Plan and risks
 
 | Date | Deliverable | Lead |
 | --- | --- | --- |
-| 2026-10-30 | Importer with anonymisation, fleet ontology, SKOS fault scheme and first graph of a sample month, with tests | Aleyna Cebeci |
-| 2026-11-13 | SHACL rule set with severities, violation report (HTML and CSV) and PROV-O run record | Aleyna Cebeci |
-| 2026-11-27 | Correction-proposal file, forecast and web panel with trend and due-soon list | Aleyna Cebeci |
-| 2026-12-07 | Pilot run on a real anonymised month with the maintenance unit; findings recorded | Aleyna Cebeci |
-| 2026-12-15 | Tagged release v1.0, test report from continuous integration, user guide and lessons learned | Aleyna Cebeci |
+| 2026-12-04 | Working prototype on the September export: taxonomy, text linker, graph builder, six rules, SHACL gate, PROV-O run record, report, review queue and a test suite on synthetic data | Aleyna Cebeci |
+| 2026-12-05 | Code on GitHub with continuous integration: tests and the personal-data scan green on every push | Aleyna Cebeci |
+| 2026-12-07 | 100 sampled links judged by hand, chronic findings read against their records, taxonomy and thresholds revised, review queue reduced | Aleyna Cebeci |
+| 2026-12-09 | Findings report of September 2026 given to the unit's supervisor and remarks recorded; user guide | Aleyna Cebeci |
+| 2026-12-10 | Tagged release v1.0, test report from continuous integration and lessons learned | Aleyna Cebeci |
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| The export's column names or layout change between months | Medium | Medium | the importer checks columns by name and stops with the missing column's name; a test per table layout |
-| A sample export still contains personal data | Medium | High | anonymisation runs before anything is written; a regex scan runs in continuous integration and blocks the merge |
-| The maintenance unit has no time for the pilot in December | Medium | High | book the pilot date in the first meeting and keep the pilot to one hour with a prepared export |
-| One person: illness or workload stops the project for a week | Medium | High | the panel and the trend are the last stories by priority; the core checker is finished by mid-November, and the last week of the term is left free |
-| Mileage history too sparse for a usable forecast | Low | Medium | the forecast falls back to the fleet's average daily mileage and says so on the panel |
+| The linker assigns a wording to the wrong concept and a finding is false | Medium | High | every link carries its method and score; 100 links are judged by hand against the notes; each false match found becomes a test and a taxonomy label |
+| One month of data is too short for the chronic and repeat rules to mean much | High | Medium | findings are reported as candidates to review, not as verdicts; the thresholds are constants in one place and are stated in the report |
+| A status of the Portal is read wrongly, for example what 'Açm Servis Yönlendirmedi' means for an open fault | Medium | Medium | the report shows open safety-critical faults by status, so a wrong reading is visible; the meaning of each status is asked of the unit before the release |
+| Personal data reaches the repository through a fault note or an output file | Medium | High | raw text never enters the graph; data/raw and data/out are ignored by git; tests use synthetic rows; a plate-pattern scan runs in continuous integration |
+| The export's columns change, or no second export can be taken before the release | Medium | Medium | the tool checks columns by name and stops with the missing one; the release is evaluated on the September 2026 export already in hand |
+| One person: illness or workload stops the project for a week | Medium | High | the core already runs end to end; the release is planned five days before the term's deadline |
 
 Repository: https://github.com/Aleycode/fleetcheck — Confirmed on GitHub 2026-10-17 (public, created 2026-10-17)
 
 ## References
 
-1. W3C (2017). Shapes Constraint Language (SHACL). W3C Recommendation. https://www.w3.org/TR/shacl/
-2. W3C (2014). RDF 1.1 Concepts and Abstract Syntax. W3C Recommendation.
-3. W3C (2009). SKOS Simple Knowledge Organization System Reference. W3C Recommendation.
-4. W3C (2013). PROV-O: The PROV Ontology. W3C Recommendation.
-5. W3C (2013). SPARQL 1.1 Query Language. W3C Recommendation.
-6. RDFLib documentation, https://rdflib.readthedocs.io; pySHACL, https://github.com/RDFLib/pySHACL
-7. Sweigart, A. (2025). Automate the Boring Stuff with Python, 3rd ed. No Starch Press.
-8. Kişisel Verilerin Korunması Kanunu (KVKK), Law No. 6698, Official Gazette 7 April 2016.
+1. W3C (2009). SKOS Simple Knowledge Organization System Reference. W3C Recommendation. https://www.w3.org/TR/skos-reference/
+2. W3C (2013). SPARQL 1.1 Query Language. W3C Recommendation. https://www.w3.org/TR/sparql11-query/
+3. W3C (2017). Shapes Constraint Language (SHACL). W3C Recommendation. https://www.w3.org/TR/shacl/
+4. W3C (2014). RDF 1.1 Concepts and Abstract Syntax. W3C Recommendation. https://www.w3.org/TR/rdf11-concepts/
+5. W3C (2012). OWL 2 Web Ontology Language Document Overview (Second Edition). W3C Recommendation. https://www.w3.org/TR/owl2-overview/
+6. W3C (2013). PROV-O: The PROV Ontology. W3C Recommendation. https://www.w3.org/TR/prov-o/
+7. RDFLib documentation, https://rdflib.readthedocs.io; pySHACL, https://github.com/RDFLib/pySHACL; RapidFuzz, https://github.com/rapidfuzz/RapidFuzz
+8. Sweigart, A. (2025). Automate the Boring Stuff with Python, 3rd ed. No Starch Press.
+9. Kişisel Verilerin Korunması Kanunu (KVKK), Law No. 6698, Official Gazette 7 April 2016.
 
 ## Self-assessment
 
