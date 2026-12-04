@@ -1,0 +1,111 @@
+# fleetcheck user guide
+
+fleetcheck reads one month of the Portal's fault list and writes a report of
+what the free-text fault notes say: faults by system, vehicles with a chronic
+fault, repairs that did not hold, open safety-critical faults and records with
+an impossible mileage. It is a standalone tool: it never connects to the Portal.
+
+## 1. Install
+
+Python 3.10 or newer is needed.
+
+```
+git clone https://github.com/Aleycode/fleetcheck
+cd fleetcheck
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+```
+
+## 2. Get the export
+
+In the Portal's maintenance module, export the fault list as Excel and save it
+under `data/raw/`. The file must have these columns:
+
+| Column | Used for |
+|---|---|
+| No | the record's number |
+| Plaka | the vehicle, stored only as a keyed hash |
+| KM | mileage |
+| Marka | brand |
+| Açıklama | the free-text fault note |
+| Arıza Tarihi | date, as `dd.mm.yyyy hh:mm` |
+| Son Durum | status; `Görev Tamamlandı` means closed |
+
+`data/raw/` and `data/out/` are ignored by git. Never move an export or an
+output file anywhere else in the repository.
+
+## 3. Run
+
+```
+.venv/bin/fleetcheck run data/raw/ArizaListesi.xlsx
+```
+
+A month of about 1,700 records takes under a minute. The tool writes three
+files into `data/out/`:
+
+| File | What it is |
+|---|---|
+| `report.md` | the findings, in nine sections |
+| `graph.ttl` | the whole knowledge graph in Turtle, with every finding's records, rule and run |
+| `review_queue.xlsx` | the wordings the tool could not link to a concept |
+
+If a column is missing, the tool names it, writes nothing and exits with code 2.
+
+## 4. Read the report
+
+1. **From free text to concepts**: how many records were linked, and how.
+2. **Faults by system** and 3. **Most frequent components**.
+4. **Chronic faults**: a vehicle whose same system failed on three or more
+   different days of the export.
+5. **Repairs that did not hold**: a closed fault whose system failed again
+   within fourteen days.
+6. **Open safety-critical faults**: brake, tyre, running gear or siren faults
+   whose status is not closed.
+7. **Share of each brand's records by system**.
+8. **Data-quality gate**: unreadable mileage, implausible mileage, and mileage
+   lower than an earlier record of the same vehicle.
+9. **Rules applied**.
+
+Findings are candidates to look at, not verdicts. Rules 4 and 5 work at the
+level of a whole system, so two different engine faults count as a repeat.
+Vehicles appear as codes such as `V0F71213D`; the same plate always gets the
+same code on the same computer, because the key is kept in `data/raw/.salt`.
+
+## 5. Teach the taxonomy a new wording
+
+Open `data/out/review_queue.xlsx` in Excel. In the third column write the
+concept a wording belongs to, either its name in the report (`Fren balatası`)
+or its identifier in `ontology/faults.ttl` (`FrenBalatasi`). Leave the rest
+empty, save, then:
+
+```
+.venv/bin/fleetcheck learn data/out/review_queue.xlsx
+.venv/bin/fleetcheck run data/raw/ArizaListesi.xlsx
+```
+
+The answered wordings are added to `ontology/learned.ttl` as hidden labels and
+the next run links them.
+
+## 6. Check the linker by hand
+
+```
+.venv/bin/fleetcheck sample data/raw/ArizaListesi.xlsx
+```
+
+writes 100 random links to `data/out/judge_sample.xlsx` with the original note,
+the linked component and an empty column for `y` or `n`. The share of `y` is
+the linker's measured precision. This file holds raw fault text: keep it in
+`data/out/`.
+
+To see how one note is read:
+
+```
+.venv/bin/fleetcheck explain "SOL ARKA LASTİKTE ÇİVİ VAR"
+```
+
+## 7. Change a rule or add one
+
+Rules live in `src/fleetcheck/rules.py`. Each is a function that returns a
+SPARQL `CONSTRUCT` query and carries the `@rule` decorator. The thresholds
+(three days, fourteen days) are constants at the top of that file. After a
+change run `.venv/bin/pytest`.
