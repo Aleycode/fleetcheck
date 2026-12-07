@@ -1,13 +1,13 @@
 {
  "tool": "proposal_tool",
  "version": "4.11.0",
- "stage": "proposal",
- "stageLabel": "Proposal",
- "stageFills": "The plan: who the system is for, what it will do, how it will be built and checked, and who does what. Nothing is implemented yet: the Delivery and evidence part stays empty.",
- "saved": "2026-12-07T11:15:50.352Z",
+ "stage": "final",
+ "stageLabel": "Final submission",
+ "stageFills": "Everything in the proposal, brought up to date, plus the delivered system's evidence: which stories were delivered, what each objective achieved, test results and the release, validation with end users, and lessons learned. The work log covers the whole term.",
+ "saved": "2026-12-07T12:18:29.571Z",
  "proposal": {
   "course": "SEN0414",
-  "stage": "proposal",
+  "stage": "final",
   "semester": "2026-2027 Fall",
   "title": "Fault knowledge graph for the ambulance fleet: from free-text fault notes to findings",
   "team": [
@@ -803,6 +803,34 @@
     "ref": "",
     "prev": "d77feedbb2adb69eef081fb70eab2d3b135e7e507ac17aeff0ef445bf8c8d303",
     "hash": "10d4fd872a5543c4d33b86ccc4586116215b27ce62c9b9bae4d2270f83e2910e"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-07T12:09:51.911Z",
+    "member": "Aleyna Cebeci",
+    "process": "P11",
+    "story": "S8",
+    "hours": 1,
+    "description": "Showed the September findings to the unit's supervisor, asked four questions about statuses, MAYK, accident damage and the three-day     threshold, and recorded the answers",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/a01e8b4ecc7bbd97291dacfbc2f739804a911062",
+    "kind": "work",
+    "ref": "",
+    "prev": "10d4fd872a5543c4d33b86ccc4586116215b27ce62c9b9bae4d2270f83e2910e",
+    "hash": "362062974f84baea93bf47f7fabc971cb4b44637977346ddbc47f9662fbf69a8"
+   },
+   {
+    "seq": 11,
+    "ts": "2026-12-07T12:18:04.737Z",
+    "member": "Aleyna Cebeci",
+    "process": "P12",
+    "story": "S1",
+    "hours": 1,
+    "description": "Exported the October 2026 fault list from the Portal and ran the released tool on it unchanged: 1,916 records, 95.6% linked, 81 chronic  findings",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/cffcc519c9f3620df26f8dba4dfcc0cc25d6d28f",
+    "kind": "work",
+    "ref": "",
+    "prev": "362062974f84baea93bf47f7fabc971cb4b44637977346ddbc47f9662fbf69a8",
+    "hash": "e0306f7de0ff44231e546a296b15f3a53890f730cb43df6052172be58c5d371c"
    }
   ],
   "repoCheck": {
@@ -816,6 +844,111 @@
    "pushed_at": "2026-10-17T18:39:12Z",
    "default_branch": "main",
    "id": 1423634176
-  }
+  },
+  "storyDelivery": [
+   {
+    "story": "S1",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/cli.py",
+    "note": "Reads the export as the Portal writes it; stops and names the column if one is missing"
+   },
+   {
+    "story": "S2",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/graph.py",
+    "note": "Plates become keyed hashes; driver, station and note text never enter the graph"
+   },
+   {
+    "story": "S3",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/matcher.py",
+    "note": "98.6% of records linked; 92 of 100 sampled links judged right"
+   },
+   {
+    "story": "S4",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/rules.py",
+    "note": "Rule R4; accident damage left out after the supervisor's answer"
+   },
+   {
+    "story": "S5",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/tests/test_rules.py",
+    "note": "Rule R6 works at system level; its 370 findings were not read by hand"
+   },
+   {
+    "story": "S6",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/ontology/faults.ttl",
+    "note": "Rules R2 and R3 over the systems marked safety-critical in the taxonomy"
+   },
+   {
+    "story": "S7",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/shapes/records.ttl",
+    "note": "SHACL shape with a SPARQL constraint for mileage that runs backwards"
+   },
+   {
+    "story": "S8",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/report.py",
+    "note": "findings.md lists every finding with its vehicle code, system, record numbers and rule (added in 1.0.1)"
+   },
+   {
+    "story": "S9",
+    "status": "delivered",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/learn.py",
+    "note": "72 wordings answered; the review queue fell from 110 to 40"
+   }
+  ],
+  "objectiveResults": [
+   {
+    "objective": "O1",
+    "achieved": "98.6% (1,679 of 1,702 records; 97.2% in the first run; target 95% or more)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md"
+   },
+   {
+    "objective": "O2",
+    "achieved": "92 of 100 sampled links judged right (target 90 or more)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md"
+   },
+   {
+    "objective": "O3",
+    "achieved": "86 of 95 chronic findings confirmed by reading their records, 90.5% (target 80% or more)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md"
+   },
+   {
+    "objective": "O4",
+    "achieved": "450 of 450 findings have a basedOn record and an inferredBy rule, 100% (target 100%)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md"
+   },
+   {
+    "objective": "O5",
+    "achieved": "40 wordings left after the review queue was answered (baseline 110, target 40 or fewer)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md"
+   },
+   {
+    "objective": "O6",
+    "achieved": "0 plates and 0 of 833 driver names in the graph and the tracked files; no database connection in the code (target 0)",
+    "evidence": "https://github.com/Aleycode/fleetcheck/blob/v1.0.1/scripts/scan_personal_data.py"
+   }
+  ],
+  "testsRun": "46",
+  "testsPassed": "46",
+  "testReport": "https://github.com/Aleycode/fleetcheck/actions/runs/47815010349",
+  "release": "https://github.com/Aleycode/fleetcheck/releases/tag/v1.0.1",
+  "validations": [
+   {
+    "group": "Fleet supervisor",
+    "date": "2026-12-07",
+    "findings": "Saw the September findings in a one-hour meeting and found every list useful. Answered four questions: accident damage is not a chronic fault, MAYK is a micro switch, the status 'Açm Servis Yönlendirmedi' means the vehicle was not sent to the workshop, and three days is the right bar. Asked for no change to the lists."
+   },
+   {
+    "group": "Portal support developer",
+    "date": "2026-12-06",
+    "findings": "Ran the tool on the September export exactly as the Portal wrote it, judged 100 sampled links and the 95 chronic findings against the notes, answered 72 wordings of the review queue and ran it again: the queue fell from 110 to 40 wordings."
+   }
+  ],
+  "lessons": "The SKOS hierarchy did the real work: three notes with no word in common became one chronic brake fault only because their concepts share a broader concept. Judging the links by hand was worth more than any new feature. It showed eight wrong links out of a hundred and nine chronic findings that did not hold, and each wrong link became a label and a test. What did not work was my own guessing about the unit's words. I read MAYK as the siren unit and counted accident damage as a chronic fault; one hour with the supervisor corrected both and changed the numbers of two lists. I should have asked these questions in October, before writing rules, not in the last week. The first proposal was a mileage consistency checker in which the semantic layer had little to do; changing the topic late cost time but gave the project a real reason to use a knowledge graph. The repeat rule is still too coarse, because it works on whole systems, and one month of data is too short to call a fault chronic with confidence. Next time I would get two months of exports at the start, measure precision in the first week, and keep the raw notes out of every file from day one, which this project did and which made sharing the repository safe."
  }
 }

@@ -1,6 +1,6 @@
 # Fault knowledge graph for the ambulance fleet: from free-text fault notes to findings
 
-SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF software-development profile · Self-assessed grade 99.5/100
+SEN0414 Advanced Programming · 2026-2027 Fall · Final submission · Method: BRSF software-development profile · Self-assessed grade 99.5/100
 
 ## Team, roles and work distribution
 
@@ -36,7 +36,7 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 
 ### Work log
 
-9 entries; chain intact; head fingerprint 10d4fd872a5543c4d33b86ccc4586116215b27ce62c9b9bae4d2270f83e2910e.
+11 entries; chain intact; head fingerprint e0306f7de0ff44231e546a296b15f3a53890f730cb43df6052172be58c5d371c.
 
 | No. | Time (UTC) | Member | Process | Hours | What | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,6 +49,8 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 | 7 | 2026-12-07 11:11 | Aleyna Cebeci | Verification | 0.5 | Judged 100 sampled links and the 95 chronic findings against the original fault notes and recorded the measured values of the six objectives | https://github.com/Aleycode/fleetcheck/commit/13213f35033f7940c704a6fe482ea6f177051c2a |
 | 8 | 2026-12-07 11:13 | Aleyna Cebeci | Maintenance | 0.5 | Assigned concepts to 72 unlinked wordings of the review queue and corrected ten causes   of wrong links in the taxonomy, each with a test | https://github.com/Aleycode/fleetcheck/commit/0b97de56017ad9a172644ee08bf098e9f3b8448c |
 | 9 | 2026-12-07 11:13 | Aleyna Cebeci | System/software requirements definition | 4 | Rewrote the mission, scope, goals, objectives, nine stories and test cases of the        proposal for the fault knowledge graph and checked them against the brief | https://github.com/Aleycode/fleetcheck/commit/b579701c8d7ae2be7344a14204e7de1791ca10e9 |
+| 10 | 2026-12-07 12:09 | Aleyna Cebeci | Validation | 1 | Showed the September findings to the unit's supervisor, asked four questions about statuses, MAYK, accident damage and the three-day     threshold, and recorded the answers | https://github.com/Aleycode/fleetcheck/commit/a01e8b4ecc7bbd97291dacfbc2f739804a911062 |
+| 11 | 2026-12-07 12:18 | Aleyna Cebeci | Operation | 1 | Exported the October 2026 fault list from the Portal and ran the released tool on it unchanged: 1,916 records, 95.6% linked, 81 chronic  findings | https://github.com/Aleycode/fleetcheck/commit/cffcc519c9f3620df26f8dba4dfcc0cc25d6d28f |
 
 ## 1. Mission
 
@@ -263,6 +265,48 @@ The report is one page with nine sections in a fixed order: linking summary; fau
 
 RDFLib builds and queries the graph and runs the SPARQL rules; pySHACL validates the shapes; rapidfuzz scores misspelt words. openpyxl reads the Portal's Excel export row by row and writes the review queue and the judging sample as Excel sheets a person fills in. From the standard library: re folds and splits the Turkish text; hmac and hashlib turn plates into codes and fingerprint the export; dataclasses and typing describe labels, mentions, complaints, rules and violations; argparse builds the command line; logging reports each stage; pathlib handles files and folders; datetime parses dates. Course topics applied: the spreadsheet chapter (openpyxl, reading and writing workbooks); regular expressions for Turkish text, dates and the plate scan; files and paths; dictionaries and lists for the label index and the statistics; string methods; functions, generators (rows are yielded one at a time) and a decorator (@rule registers an inference rule); functools.lru_cache to remember word comparisons; classes and dataclasses; files and paths; exceptions for unreadable dates; testing with pytest on synthetic data; packaging with pyproject and a console script; continuous integration with GitHub Actions.
 
+## Delivery and evidence
+
+### Stories delivered
+
+| Story | Status | Evidence (link) | Note |
+| --- | --- | --- | --- |
+| to run the tool on the fault list exactly as the Portal exports it | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/cli.py | Reads the export as the Portal writes it; stops and names the column if one is missing |
+| plates hashed and driver names, stations and raw fault text left out before anything is stored | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/graph.py | Plates become keyed hashes; driver, station and note text never enter the graph |
+| fault notes written in different words to be recognised as the same component and system | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/matcher.py | 98.6% of records linked; 92 of 100 sampled links judged right |
+| a list of vehicles whose same system failed on three or more days of the month | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/rules.py | Rule R4; accident damage left out after the supervisor's answer |
+| to see closed faults whose system failed again within fourteen days | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/tests/test_rules.py | Rule R6 works at system level; its 370 findings were not read by hand |
+| open faults of brake, tyre, steering and siren systems listed separately | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/ontology/faults.ttl | Rules R2 and R3 over the systems marked safety-critical in the taxonomy |
+| records whose mileage is unreadable or lower than an earlier record of the same vehicle to be flagged | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/shapes/records.ttl | SHACL shape with a SPARQL constraint for mileage that runs backwards |
+| every finding to show the records and the rule it rests on | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/report.py | findings.md lists every finding with its vehicle code, system, record numbers and rule (added in 1.0.1) |
+| the wordings the tool could not link in one list where I can name their concept | Delivered | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/src/fleetcheck/learn.py | 72 wordings answered; the review queue fell from 110 to 40 |
+
+### Objectives achieved
+
+| Objective | Achieved value | Evidence (link) |
+| --- | --- | --- |
+| Fault records linked to at least one concept of the taxonomy | 98.6% (1,679 of 1,702 records; 97.2% in the first run; target 95% or more) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md |
+| Links that a person of the unit judges correct | 92 of 100 sampled links judged right (target 90 or more) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md |
+| Chronic-fault findings that a hand reading of their records confirms | 86 of 95 chronic findings confirmed by reading their records, 90.5% (target 80% or more) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md |
+| Findings that name their records and their rule | 450 of 450 findings have a basedOn record and an inferredBy rule, 100% (target 100%) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md |
+| Unlinked wordings left in the review queue after a run | 40 wordings left after the review queue was answered (baseline 110, target 40 or fewer) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/docs/evaluation.md |
+| Plates, names and raw fault text in the graph and the repository, and writes to the Portal | 0 plates and 0 of 833 driver names in the graph and the tracked files; no database connection in the code (target 0) | https://github.com/Aleycode/fleetcheck/blob/v1.0.1/scripts/scan_personal_data.py |
+
+### Tests and release
+
+46 of 46 test cases passed. Test report: https://github.com/Aleycode/fleetcheck/actions/runs/47815010349. Release: https://github.com/Aleycode/fleetcheck/releases/tag/v1.0.1.
+
+### Validation with end users
+
+| End-user group | Date | Findings |
+| --- | --- | --- |
+| Fleet supervisor (end user) | 2026-12-07 | Saw the September findings in a one-hour meeting and found every list useful. Answered four questions: accident damage is not a chronic fault, MAYK is a micro switch, the status 'Açm Servis Yönlendirmedi' means the vehicle was not sent to the workshop, and three days is the right bar. Asked for no change to the lists. |
+| Portal support developer (end user) | 2026-12-06 | Ran the tool on the September export exactly as the Portal wrote it, judged 100 sampled links and the 95 chronic findings against the notes, answered 72 wordings of the review queue and ran it again: the queue fell from 110 to 40 wordings. |
+
+### Lessons learned
+
+The SKOS hierarchy did the real work: three notes with no word in common became one chronic brake fault only because their concepts share a broader concept. Judging the links by hand was worth more than any new feature. It showed eight wrong links out of a hundred and nine chronic findings that did not hold, and each wrong link became a label and a test. What did not work was my own guessing about the unit's words. I read MAYK as the siren unit and counted accident damage as a chronic fault; one hour with the supervisor corrected both and changed the numbers of two lists. I should have asked these questions in October, before writing rules, not in the last week. The first proposal was a mileage consistency checker in which the semantic layer had little to do; changing the topic late cost time but gave the project a real reason to use a knowledge graph. The repeat rule is still too coarse, because it works on whole systems, and one month of data is too short to call a fault chronic with confidence. Next time I would get two months of exports at the start, measure precision in the first week, and keep the raw notes out of every file from day one, which this project did and which made sharing the repository safe.
+
 ## Plan and risks
 
 | Date | Deliverable | Lead |
@@ -301,18 +345,19 @@ Repository: https://github.com/Aleycode/fleetcheck — Confirmed on GitHub 2026-
 | Part | Weight | Grade | Criteria met |
 | --- | --- | --- | --- |
 | Team and work | 10% | 95/100 | 11 of 12 |
-| Mission | 20% | 100/100 | 7 of 7 |
-| Scope | 15% | 100/100 | 8 of 8 |
-| Goal | 15% | 100/100 | 7 of 7 |
+| Mission | 10% | 100/100 | 7 of 7 |
+| Scope | 10% | 100/100 | 8 of 8 |
+| Goal | 10% | 100/100 | 7 of 7 |
 | Objective | 10% | 100/100 | 3 of 3 |
-| Backlog | 20% | 100/100 | 10 of 10 |
+| Backlog | 15% | 100/100 | 10 of 10 |
 | Course-specific | 5% | 100/100 | 1 of 1 |
 | Plan and references | 5% | 100/100 | 3 of 3 |
+| Delivery and evidence | 25% | 100/100 | 6 of 6 |
 | Overall | 100% | 99.5/100 |  |
 
-### Member grades (Proposal)
+### Member grades (Final submission)
 
-Project grade 100 (60%), team grade 95 (20%), individual contribution (20%).
+Project grade 100 (50%), team grade 95 (20%), individual contribution (30%).
 
 | Member | Student number | Individual | Member grade |
 | --- | --- | --- | --- |
