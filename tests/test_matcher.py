@@ -68,11 +68,41 @@ def test_dispatch_note_is_neither_fault_nor_unlinked(matcher):
     assert not found and not unlinked
 
 
-def test_taxonomy_learns_a_confirmed_wording(taxonomy):
+def test_taxonomy_learns_a_confirmed_wording(ontology_dir):
     from fleetcheck.matcher import Matcher
     from fleetcheck.taxonomy import Taxonomy
 
-    fresh = Taxonomy.load()
+    fresh = Taxonomy.load(ontology_dir)
     assert not Matcher(fresh).complaints("kedi gözü yanmıyor")[0]
     fresh.add_hidden_label(C.StopLambasi, "kedi gözü")
     assert Matcher(fresh).complaints("kedi gözü yanmıyor")[0][0].component == C.StopLambasi
+
+
+# Wrong links found when 100 sampled links were judged against the notes.
+@pytest.mark.parametrize("text, wrong, right", [
+    ("ÖN ÜST TEPE ANTEN ÇEVRESİNDE ÇÜRÜME", C.TepeSiren, None),
+    ("ARAÇ SOLA ÇEKİYOR", C.MotorSistemi, C.YuruyenAksam),
+    ("SAĞ ARKA TEKERDE YAĞ KAÇAĞI", C.MotorYagi, C.Aks),
+    ("SAĞ YAN KAPI SÜRGÜLÜ CAMI", C.Kapi, C.Cam),
+    # found when the chronic findings were read against their records
+    ("SÜRGÜLÜ KAPI ÇAKARI YANMIYOR", C.SurguluKapi, C.Cakar),
+    ("KAYGAN ZEMİN İKAZ", C.Zemin, C.AbsEsp),
+    ("SİLECEKLER LASTİKLERİ DEFORME", C.Lastik, C.Silecek),
+    ("STOP EDERKEN ALTTAN SES GELİYOR", C.StopLambasi, C.Calistirma),
+    ("DOKTOR KOLTUĞU EMNİYET KEMER SOKETİ KIRIK", C.Tesisat, C.EmniyetKemeri),
+])
+def test_false_links_found_by_judging(matcher, text, wrong, right):
+    found, _ = read(matcher, text)
+    assert wrong not in found
+    if right is not None:
+        assert right in found
+
+
+def test_biyomedikal_names_a_unit_not_a_fault(matcher):
+    found, unlinked = read(matcher, "ARAÇ BİYOMEDİKALDE")
+    assert not found and not unlinked
+
+
+def test_tepe_lamp_is_still_the_roof_light(matcher):
+    found, _ = read(matcher, "ARKA ÜST TEPE LAMBASI YANMIYOR")
+    assert C.TepeSiren in found

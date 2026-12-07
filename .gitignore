@@ -9,3 +9,6 @@ data/out/
 *.egg-info/
 # labels that name the unit's workshops
 ontology/local.ttl
+# labels learned from the review queue: they are wordings of real fault notes
+ontology/learned.ttl
+.DS_Store
