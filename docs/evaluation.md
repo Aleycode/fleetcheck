@@ -9,7 +9,7 @@ and stay on the developer's computer; this file gives only counts.
 | O1 | Records linked to at least one concept | 95% or more | 97.2% in the first run, 98.6% after the review queue was answered | yes |
 | O2 | Sampled links judged correct | 90 of 100 or more | 92 of 100 | yes |
 | O3 | Chronic findings confirmed by reading their records | 80% or more | 86 of 95 (90.5%) | yes |
-| O4 | Findings that name their records and their rule | 100% | 461 of 461 | yes |
+| O4 | Findings that name their records and their rule | 100% | 450 of 450 | yes |
 | O5 | Wordings left in the review queue | 40 or fewer | 110 before, 40 after | yes |
 | O6 | Plates, names and raw text in the graph and the repository | 0 | 0 | yes |
 
@@ -79,13 +79,30 @@ chronic findings on 75 vehicles.
 Two limits show in the confirmed findings as well. Thirteen of them are body
 damage: an accident, then a control after the repair, then a repeated job. The
 records do show the body on three days, but this is one accident and its
-follow-up, not a fault that keeps coming back. And "arka kabin" (rear cabin) is
+follow-up, not a fault that keeps coming back; the unit's answer below removed
+them. And "arka kabin" (rear cabin) is
 read as the patient cabin even where it only says where an electrical fault is.
+
+## After the unit's answers (7 December)
+
+Four questions the evaluation raised were put to the unit's supervisor. Two
+answers changed the tool, two confirmed it:
+
+| Question | Answer | Change |
+|---|---|---|
+| Is accident damage with its follow-up a chronic fault? | No | Body and mirror carry `fleet:accidentDamage true` and rule R4 leaves them out; a window that keeps failing still counts |
+| What is "MAYK"? | The micro switch of a mechanism: it loses contact, sticks or fails electrically | The label moved from the siren unit to the electrical wiring concept |
+| What does the status "Açm Servis Yönlendirmedi" mean? | It is the vehicle's last status in the AÇM management screen: AÇM has not sent the vehicle to the workshop | The tool's reading (the fault is open) stands |
+| Is the same system on three different days of a month the right bar for "chronic"? | Yes | None: the threshold stays at three |
+
+The run after these changes gives 80 chronic findings on 67 vehicles (93 on 75
+before) and 41 open safety-critical records (44 before, because MAYK had been
+read as part of the siren).
 
 ## O4: every finding can be traced
 
-A SPARQL count over `graph.ttl`: 93 chronic findings and 368 repeat findings,
-461 in all, each with at least one `fleet:basedOn` record and a
+A SPARQL count over `graph.ttl` of the last run: 80 chronic findings and 370 repeat
+findings, 450 in all, each with at least one `fleet:basedOn` record and a
 `fleet:inferredBy` rule.
 
 ## O6: personal data
@@ -100,8 +117,8 @@ A SPARQL count over `graph.ttl`: 93 chronic findings and 368 repeat findings,
 | | |
 |---|---|
 | Run time for 1,702 records | about 40 s on a laptop |
-| Tests | 42, all on synthetic rows |
-| Open safety-critical records | 44 (39 with the status "Açm Servis Yönlendirmedi", 5 "Araç Serviste") |
+| Tests | 45, all on synthetic rows |
+| Open safety-critical records | 41 (37 with the status "Açm Servis Yönlendirmedi", 4 "Araç Serviste") |
 | Records with mileage lower than an earlier record | 80 |
 | Records with unreadable mileage | 5 |
 

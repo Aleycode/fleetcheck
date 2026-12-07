@@ -56,7 +56,8 @@ If a column is missing, the tool names it, writes nothing and exits with code 2.
 1. **From free text to concepts**: how many records were linked, and how.
 2. **Faults by system** and 3. **Most frequent components**.
 4. **Chronic faults**: a vehicle whose same system failed on three or more
-   different days of the export.
+   different days of the export. Body and mirror damage is left out: the unit
+   does not count an accident and its follow-up as a chronic fault.
 5. **Repairs that did not hold**: a closed fault whose system failed again
    within fourteen days.
 6. **Open safety-critical faults**: brake, tyre, running gear or siren faults

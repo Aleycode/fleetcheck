@@ -47,6 +47,23 @@ def test_periodic_maintenance_is_never_chronic(taxonomy, matcher):
     assert not findings(graph, FLEET.ChronicFault)
 
 
+def test_accident_damage_is_never_chronic(taxonomy, matcher):
+    # The unit: a crash and the controls after its repair are not a chronic fault.
+    rows = [
+        row(1, "A", 1000, "SAĞ YAN KISIM HASARI 28.8.2026", "01.09.2026 10:00"),
+        row(2, "A", 1100, "HASAR SONRASI KONTROL", "08.09.2026 10:00"),
+        row(3, "A", 1200, "SOL AYNA HASARI", "20.09.2026 10:00"),
+    ]
+    graph, _ = reasoned(taxonomy, matcher, rows)
+    assert not findings(graph, FLEET.ChronicFault)
+
+
+def test_a_window_that_keeps_failing_is_still_chronic(taxonomy, matcher):
+    rows = [row(i, "A", 1000 * i, "SOL ÖN CAM AÇILMIYOR", f"0{i}.09.2026 10:00") for i in (1, 2, 3)]
+    graph, _ = reasoned(taxonomy, matcher, rows)
+    assert findings(graph, FLEET.ChronicFault) == {(vehicle_code("A", SALT), C.KaportaCam)}
+
+
 def test_same_day_duplicates_do_not_count_as_separate_days(taxonomy, matcher):
     rows = [row(i, "A", 1000, "LASTİK PATLAK", "01.09.2026 1%d:00" % i) for i in (1, 2, 3)]
     graph, _ = reasoned(taxonomy, matcher, rows)

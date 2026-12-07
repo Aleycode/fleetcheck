@@ -103,8 +103,7 @@ c:TepeSiren a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDo
 c:Cakar a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDonanimi ;
     skos:prefLabel "Çakar"@tr ; skos:altLabel "sürgülü kapı çakar"@tr .
 c:Anons a skos:Concept ; skos:inScheme c:components ; skos:broader c:UyariDonanimi ;
-    skos:prefLabel "Anons ve mikrofon"@tr ; skos:altLabel "anons"@tr, "mikrofon"@tr, "telsiz"@tr, "mayk"@tr, "horn"@tr ;
-    skos:note "MAYK: istasyonların anons/siren ünitesi için kullandığı ad (birimle doğrulanacak)."@tr .
+    skos:prefLabel "Anons ve mikrofon"@tr ; skos:altLabel "anons"@tr, "mikrofon"@tr, "telsiz"@tr, "horn"@tr .
 
 # Motor
 c:MotorYagi a skos:Concept ; skos:inScheme c:components ; skos:broader c:MotorSistemi ;
@@ -156,7 +155,8 @@ c:Korna a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
 c:Silecek a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
     skos:prefLabel "Silecek"@tr ; skos:altLabel "cam suyu"@tr, "fıskiye"@tr, "silecek lastik"@tr ; skos:hiddenLabel "silicek", "sileceg" .
 c:Tesisat a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
-    skos:prefLabel "Elektrik tesisatı"@tr ; skos:altLabel "tesisat"@tr, "sigorta"@tr, "kablo"@tr, "soket"@tr, "master"@tr, "sensör"@tr ; skos:hiddenLabel "kaplo" .
+    skos:prefLabel "Elektrik tesisatı"@tr ; skos:altLabel "tesisat"@tr, "sigorta"@tr, "kablo"@tr, "soket"@tr, "master"@tr, "sensör"@tr, "mayk"@tr ;
+    skos:note "MAYK: bir mekanizmadaki mikro anahtar; temassızlık yapması, takılı kalması ya da elektriksel işlevini yitirmesi (birimden öğrenildi)."@tr ; skos:hiddenLabel "kaplo" .
 c:Anahtar a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
     skos:prefLabel "Anahtar ve kumanda"@tr ; skos:altLabel "anahtar"@tr, "kumanda"@tr .
 c:Multimedya a skos:Concept ; skos:inScheme c:components ; skos:broader c:Elektrik ;
@@ -185,11 +185,11 @@ c:Kaput a skos:Concept ; skos:inScheme c:components ; skos:broader c:KapiBasamak
 
 # Kaporta ve cam
 c:Kaporta a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
-    skos:prefLabel "Kaporta"@tr ;
+    skos:prefLabel "Kaporta"@tr ; fleet:accidentDamage true ;
     skos:altLabel "tampon"@tr, "çamurluk"@tr, "boya"@tr, "mhtk"@tr, "tutanak"@tr, "kısım"@tr, "köşe"@tr, "çürük"@tr ;
     skos:hiddenLabel "tutanag" .
 c:Ayna a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
-    skos:prefLabel "Ayna"@tr .
+    skos:prefLabel "Ayna"@tr ; fleet:accidentDamage true .
 c:Cam a skos:Concept ; skos:inScheme c:components ; skos:broader c:KaportaCam ;
     skos:prefLabel "Cam"@tr ; skos:altLabel "sürgülü cam"@tr, "kapı sürgülü cam"@tr .
 

@@ -77,6 +77,16 @@ def open_safety_critical() -> str:
     }}"""
 
 
+# A record counts towards a chronic fault through a component of the system,
+# unless that component stands for accident damage: a crash, the control after
+# its repair and a repeated job are one event, not a fault that keeps returning.
+_RECURRING = """
+                ?record fleet:hasComplaint/fleet:aboutComponent ?component .
+                ?component skos:broader* ?system .
+                ?system skos:topConceptOf c:components ; fleet:isFault true .
+                FILTER NOT EXISTS { ?component fleet:accidentDamage true }"""
+
+
 @rule("R4", f"Faults of one system on {CHRONIC_MIN_DAYS} or more days make it chronic for that vehicle")
 def chronic_fault() -> str:
     return f"""
@@ -88,8 +98,8 @@ def chronic_fault() -> str:
     WHERE {{
         {{
             SELECT ?vehicle ?system (COUNT(DISTINCT ?day) AS ?days) WHERE {{
-                ?record fleet:vehicle ?vehicle ; fleet:concernsSystem ?system ; fleet:dayNumber ?day .
-                ?system fleet:isFault true .
+                ?record fleet:vehicle ?vehicle ; fleet:dayNumber ?day .
+                {_RECURRING}
             }}
             GROUP BY ?vehicle ?system
             HAVING (COUNT(DISTINCT ?day) >= {CHRONIC_MIN_DAYS})
@@ -104,7 +114,8 @@ def chronic_evidence() -> str:
     CONSTRUCT { ?finding fleet:basedOn ?record }
     WHERE {
         ?finding a fleet:ChronicFault ; fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system .
-        ?record fleet:vehicle ?vehicle ; fleet:concernsSystem ?system .
+        ?record fleet:vehicle ?vehicle .
+        """ + _RECURRING + """
     }"""
 
 

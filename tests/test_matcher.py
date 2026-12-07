@@ -103,6 +103,11 @@ def test_biyomedikal_names_a_unit_not_a_fault(matcher):
     assert not found and not unlinked
 
 
+def test_mayk_is_a_micro_switch(matcher):
+    found, _ = read(matcher, "MAYK ARIZASI")
+    assert C.Tesisat in found and C.Anons not in found
+
+
 def test_tepe_lamp_is_still_the_roof_light(matcher):
     found, _ = read(matcher, "ARKA ÜST TEPE LAMBASI YANMIYOR")
     assert C.TepeSiren in found

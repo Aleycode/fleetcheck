@@ -41,6 +41,8 @@ fleet:matchScore     a owl:DatatypeProperty ; rdfs:range xsd:decimal .
 fleet:safetyCritical a owl:DatatypeProperty ; rdfs:range xsd:boolean .
 fleet:isFault        a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
     rdfs:comment "false for planned work such as periodic maintenance."@en .
+fleet:accidentDamage a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
+    rdfs:comment "true for components whose records are accident damage and its follow-up; the unit does not count these as a chronic fault."@en .
 fleet:recordCount    a owl:DatatypeProperty ; rdfs:range xsd:integer .
 
 fleet:Rule       a owl:Class ; rdfs:label "Rule"@en ;
