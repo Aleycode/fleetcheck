@@ -37,6 +37,13 @@ ignores, and so do the outputs in `data/out/`. The graph holds a keyed hash
 instead of the plate and leaves out the driver, the station and the raw text.
 The tests use synthetic rows only.
 
+## Documents
+
+- `docs/user-guide.md`: how to run the tool and read its report
+- `docs/evaluation.md`: the six objectives measured on the September 2026 export
+- `docs/validation-notes.md`: what the unit's supervisor said about the findings
+- `proposal/`: the course proposal with its work log
+
 ## Scope
 
 A standalone analysis tool for a course project. It reads an export and writes
