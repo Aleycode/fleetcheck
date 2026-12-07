@@ -56,6 +56,23 @@ SELECT ?brand (COUNT(DISTINCT ?record) AS ?records) WHERE {
 } GROUP BY ?brand"""
 
 
+FINDINGS = """
+SELECT ?finding ?kind ?vehicle ?label ?rule
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?record), "record/"); separator=", ") AS ?records) WHERE {
+    ?finding a ?kind ; fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system ;
+             fleet:basedOn ?record ; fleet:inferredBy ?rule .
+    FILTER (?kind IN (fleet:ChronicFault, fleet:RepeatAfterRepair))
+    ?system skos:prefLabel ?label .
+} GROUP BY ?finding ?kind ?vehicle ?label ?rule ORDER BY ?kind ?label ?vehicle"""
+
+OPEN_RECORDS = """
+SELECT ?record ?vehicle ?status (GROUP_CONCAT(DISTINCT ?label; separator=", ") AS ?systems) WHERE {
+    ?record a fleet:OpenSafetyCriticalFault ; fleet:vehicle ?vehicle ; fleet:status ?status ;
+            fleet:concernsSystem ?system .
+    ?system fleet:safetyCritical true ; skos:prefLabel ?label .
+} GROUP BY ?record ?vehicle ?status ORDER BY ?status ?vehicle"""
+
+
 def _table(header: list[str], rows: list[list[object]]) -> str:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
@@ -64,6 +81,31 @@ def _table(header: list[str], rows: list[list[object]]) -> str:
 
 def _code(iri: object) -> str:
     return str(iri).rsplit("/", 1)[-1]
+
+
+def _numbers(records: object) -> str:
+    numbers = str(records).split(", ")
+    return ", ".join(sorted(numbers, key=lambda n: (not n.isdigit(), int(n) if n.isdigit() else 0, n)))
+
+
+def findings(graph: Graph) -> str:
+    """Every finding with its vehicle code, its system, its records and its rule."""
+    def q(query: str) -> list:
+        return list(graph.query(query, initNs=NS))
+
+    rows = q(FINDINGS)
+    out = ["# Findings and the records they rest on", "",
+           "Record numbers are the Portal's fault numbers; vehicles are codes, not plates.", ""]
+    for kind, title in ((FLEET.ChronicFault, "Chronic faults"), (FLEET.RepeatAfterRepair, "Repairs that did not hold")):
+        mine = [r for r in rows if r.kind == kind]
+        out += [f"## {title} ({len(mine)})", "",
+                _table(["Vehicle", "System", "Records", "Rule"],
+                       [[_code(r.vehicle), r.label, _numbers(r.records), _code(r.rule)] for r in mine]), ""]
+    critical = q(OPEN_RECORDS)
+    out += [f"## Open safety-critical faults ({len(critical)})", "",
+            _table(["Record", "Vehicle", "System", "Status", "Rule"],
+                   [[_code(r.record), _code(r.vehicle), r.systems, r.status, "R2, R3"] for r in critical]), ""]
+    return "\n".join(out)
 
 
 def build(graph: Graph, stats: ImportStats, violations: list[Violation], added: dict[str, int]) -> str:
@@ -93,7 +135,7 @@ def build(graph: Graph, stats: ImportStats, violations: list[Violation], added: 
         "",
         _table(["System", "Vehicles"], [[k, v] for k, v in per_system.most_common()]),
         "",
-        "Worst cases:",
+        "Worst cases (every finding with its records is in `findings.md`):",
         "",
         _table(["Vehicle", "Brand", "System", "Days with a fault"],
                [[_code(r.vehicle), r.brand or "", r.label, r.days] for r in chronic[:15]]),

@@ -11,7 +11,7 @@ from .graph import build_graph
 from .learn import learn as learn_labels
 from .matcher import Matcher
 from .provenance import record_run
-from .report import build as build_report
+from .report import build as build_report, findings as build_findings
 from .rules import infer
 from .taxonomy import Taxonomy
 from .validate import check
@@ -52,6 +52,7 @@ def run(args: argparse.Namespace) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     graph.serialize(args.out / "graph.ttl", format="turtle")
     (args.out / "report.md").write_text(build_report(graph, stats, violations, added), encoding="utf-8")
+    (args.out / "findings.md").write_text(build_findings(graph), encoding="utf-8")
     write_sheet(args.out / "review_queue.xlsx",
                 ["record", "wording", "concept (fill in to teach the taxonomy)"],
                 ([number, wording, ""] for number, wording in stats.unlinked), title="Review queue")

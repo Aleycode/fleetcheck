@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fleetcheck"
-version = "1.0.0"
+version = "1.0.1"
 description = "A fault knowledge graph for an ambulance fleet: free text to concepts, rules to findings"
 requires-python = ">=3.10"
 dependencies = ["rdflib>=7", "pyshacl>=0.26", "rapidfuzz>=3", "openpyxl>=3.1"]

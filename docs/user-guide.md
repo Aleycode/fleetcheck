@@ -40,12 +40,13 @@ output file anywhere else in the repository.
 .venv/bin/fleetcheck run data/raw/ArizaListesi.xlsx
 ```
 
-A month of about 1,700 records takes under a minute. The tool writes three
+A month of about 1,700 records takes under a minute. The tool writes four
 files into `data/out/`:
 
 | File | What it is |
 |---|---|
 | `report.md` | the findings, in nine sections |
+| `findings.md` | every finding with its vehicle code, its system, its record numbers and its rule |
 | `graph.ttl` | the whole knowledge graph in Turtle, with every finding's records, rule and run |
 | `review_queue.xlsx` | the wordings the tool could not link to a concept |
 
