@@ -4,7 +4,7 @@
  "stage": "proposal",
  "stageLabel": "Proposal",
  "stageFills": "The plan: who the system is for, what it will do, how it will be built and checked, and who does what. Nothing is implemented yet: the Delivery and evidence part stays empty.",
- "saved": "2026-12-04T14:09:56.330Z",
+ "saved": "2026-12-07T11:15:50.352Z",
  "proposal": {
   "course": "SEN0414",
   "stage": "proposal",
@@ -761,6 +761,48 @@
     "ref": "",
     "prev": "62c36cb6276717c622d64abc8e85689e5d6aef8f7dacbc4c73ab40905d592778",
     "hash": "98edc610ba2ec722e2d2245fd909a5f5fb13f5c079c3c018b01852936f623436"
+   },
+   {
+    "seq": 7,
+    "ts": "2026-12-07T11:11:32.092Z",
+    "member": "Aleyna Cebeci",
+    "process": "P09",
+    "story": "S3",
+    "hours": 0.5,
+    "description": "Judged 100 sampled links and the 95 chronic findings against the original fault notes and recorded the measured values of the six objectives",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/13213f35033f7940c704a6fe482ea6f177051c2a",
+    "kind": "work",
+    "ref": "",
+    "prev": "98edc610ba2ec722e2d2245fd909a5f5fb13f5c079c3c018b01852936f623436",
+    "hash": "7228e3067f26a78752d6d90f37ce7f1a4fdee759ece35d69d7278f9457d0ad55"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-07T11:13:24.507Z",
+    "member": "Aleyna Cebeci",
+    "process": "P13",
+    "story": "S9",
+    "hours": 0.5,
+    "description": "Assigned concepts to 72 unlinked wordings of the review queue and corrected ten causes   of wrong links in the taxonomy, each with a test",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/0b97de56017ad9a172644ee08bf098e9f3b8448c",
+    "kind": "work",
+    "ref": "",
+    "prev": "7228e3067f26a78752d6d90f37ce7f1a4fdee759ece35d69d7278f9457d0ad55",
+    "hash": "d77feedbb2adb69eef081fb70eab2d3b135e7e507ac17aeff0ef445bf8c8d303"
+   },
+   {
+    "seq": 9,
+    "ts": "2026-12-07T11:13:55.122Z",
+    "member": "Aleyna Cebeci",
+    "process": "P03",
+    "story": "",
+    "hours": 4,
+    "description": "Rewrote the mission, scope, goals, objectives, nine stories and test cases of the        proposal for the fault knowledge graph and checked them against the brief",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/b579701c8d7ae2be7344a14204e7de1791ca10e9",
+    "kind": "work",
+    "ref": "",
+    "prev": "d77feedbb2adb69eef081fb70eab2d3b135e7e507ac17aeff0ef445bf8c8d303",
+    "hash": "10d4fd872a5543c4d33b86ccc4586116215b27ce62c9b9bae4d2270f83e2910e"
    }
   ],
   "repoCheck": {

@@ -36,7 +36,7 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 
 ### Work log
 
-6 entries; chain intact; head fingerprint 98edc610ba2ec722e2d2245fd909a5f5fb13f5c079c3c018b01852936f623436.
+9 entries; chain intact; head fingerprint 10d4fd872a5543c4d33b86ccc4586116215b27ce62c9b9bae4d2270f83e2910e.
 
 | No. | Time (UTC) | Member | Process | Hours | What | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -46,6 +46,9 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Proposal · Method: BRSF softw
 | 4 | 2026-12-04 14:07 | Aleyna Cebeci | Design definition | 2 | Designed the SKOS taxonomy of systems, components, symptoms and locations and the fleet ontology, and built the text linker that reads its labels from the graph | https://github.com/Aleycode/fleetcheck/commit/00bdd91991d0c6faafbaf1af86f8bc7affc6dee0 |
 | 5 | 2026-12-04 14:07 | Aleyna Cebeci | Implementation | 2.5 | Implemented the graph builder with hashed plates, six inference rules run as SPARQL CONSTRUCT queries, the SHACL shapes, the PROV-O run record and the report command | https://github.com/Aleycode/fleetcheck/commit/31ac79da63fea4eec0d7fed0015434697af33e18 |
 | 6 | 2026-12-04 14:08 | Aleyna Cebeci | Verification | 1 | Wrote 31 tests on synthetic rows, added the plate scan and GitHub Actions, and confirmed a green run on the pushed code | https://github.com/Aleycode/fleetcheck/actions/runs/47347401573 |
+| 7 | 2026-12-07 11:11 | Aleyna Cebeci | Verification | 0.5 | Judged 100 sampled links and the 95 chronic findings against the original fault notes and recorded the measured values of the six objectives | https://github.com/Aleycode/fleetcheck/commit/13213f35033f7940c704a6fe482ea6f177051c2a |
+| 8 | 2026-12-07 11:13 | Aleyna Cebeci | Maintenance | 0.5 | Assigned concepts to 72 unlinked wordings of the review queue and corrected ten causes   of wrong links in the taxonomy, each with a test | https://github.com/Aleycode/fleetcheck/commit/0b97de56017ad9a172644ee08bf098e9f3b8448c |
+| 9 | 2026-12-07 11:13 | Aleyna Cebeci | System/software requirements definition | 4 | Rewrote the mission, scope, goals, objectives, nine stories and test cases of the        proposal for the fault knowledge graph and checked them against the brief | https://github.com/Aleycode/fleetcheck/commit/b579701c8d7ae2be7344a14204e7de1791ca10e9 |
 
 ## 1. Mission
 
