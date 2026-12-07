@@ -112,12 +112,34 @@ findings, 450 in all, each with at least one `fleet:basedOn` record and a
 - None of the export's 833 driver names occurs in `graph.ttl` or in a tracked file.
 - The code imports no database library and opens no network connection.
 
+## A second month: October 2026
+
+On 7 December the released tool (1.0.1) was run unchanged on the Portal's fault
+list of October 2026, a month it had not seen. The taxonomy and the learned
+labels were those of the September work.
+
+| | September | October |
+|---|---|---|
+| Records | 1,702 | 1,916 |
+| Records linked to a concept | 98.6% | 95.6% |
+| Wordings left in the review queue | 40 | 177 |
+| Chronic findings (vehicles) | 80 (67) | 81 (70) |
+| Repeat findings | 370 | 432 |
+| Open safety-critical records | 41 | 36 |
+| Records with mileage lower than an earlier record | 80 | 115 |
+| Run time | about 40 s | about 45 s |
+
+Coverage on the unseen month is still above the 95% target, three points below
+the month the labels were tuned on. The October export has five columns more
+than the September one; the tool finds its columns by name and was not
+affected. The October links and findings were not judged by hand.
+
 ## Other numbers
 
 | | |
 |---|---|
 | Run time for 1,702 records | about 40 s on a laptop |
-| Tests | 45, all on synthetic rows |
+| Tests | 46, all on synthetic rows |
 | Open safety-critical records | 41 (37 with the status "Açm Servis Yönlendirmedi", 4 "Araç Serviste") |
 | Records with mileage lower than an earlier record | 80 |
 | Records with unreadable mileage | 5 |
