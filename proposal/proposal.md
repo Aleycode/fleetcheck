@@ -36,7 +36,7 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Final submission · Method: BR
 
 ### Work log
 
-11 entries; chain intact; head fingerprint e0306f7de0ff44231e546a296b15f3a53890f730cb43df6052172be58c5d371c.
+12 entries; chain intact; head fingerprint d07dd557d58be9d1aa14f50b2e6d2377be7bd48efe0c0c499b27c84c8a7ad737.
 
 | No. | Time (UTC) | Member | Process | Hours | What | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,7 @@ SEN0414 Advanced Programming · 2026-2027 Fall · Final submission · Method: BR
 | 9 | 2026-12-07 11:13 | Aleyna Cebeci | System/software requirements definition | 4 | Rewrote the mission, scope, goals, objectives, nine stories and test cases of the        proposal for the fault knowledge graph and checked them against the brief | https://github.com/Aleycode/fleetcheck/commit/b579701c8d7ae2be7344a14204e7de1791ca10e9 |
 | 10 | 2026-12-07 12:09 | Aleyna Cebeci | Validation | 1 | Showed the September findings to the unit's supervisor, asked four questions about statuses, MAYK, accident damage and the three-day     threshold, and recorded the answers | https://github.com/Aleycode/fleetcheck/commit/a01e8b4ecc7bbd97291dacfbc2f739804a911062 |
 | 11 | 2026-12-07 12:18 | Aleyna Cebeci | Operation | 1 | Exported the October 2026 fault list from the Portal and ran the released tool on it unchanged: 1,916 records, 95.6% linked, 81 chronic  findings | https://github.com/Aleycode/fleetcheck/commit/cffcc519c9f3620df26f8dba4dfcc0cc25d6d28f |
+| 12 | 2026-12-08 13:20 | Aleyna Cebeci | Verification | 2 | Read 50 repeat findings against their fault notes, decided the doubtful cases and the change of rule R6 to component level: 32 of 50 right before, 30 of 37 after | https://github.com/Aleycode/fleetcheck/commit/cd57e487d3cd9024b3c8353565cbac95312595ca |
 
 ## 1. Mission
 

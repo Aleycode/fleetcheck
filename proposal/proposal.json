@@ -4,7 +4,7 @@
  "stage": "final",
  "stageLabel": "Final submission",
  "stageFills": "Everything in the proposal, brought up to date, plus the delivered system's evidence: which stories were delivered, what each objective achieved, test results and the release, validation with end users, and lessons learned. The work log covers the whole term.",
- "saved": "2026-12-07T12:18:29.571Z",
+ "saved": "2026-12-08T13:20:47.080Z",
  "proposal": {
   "course": "SEN0414",
   "stage": "final",
@@ -831,6 +831,20 @@
     "ref": "",
     "prev": "362062974f84baea93bf47f7fabc971cb4b44637977346ddbc47f9662fbf69a8",
     "hash": "e0306f7de0ff44231e546a296b15f3a53890f730cb43df6052172be58c5d371c"
+   },
+   {
+    "seq": 12,
+    "ts": "2026-12-08T13:20:43.988Z",
+    "member": "Aleyna Cebeci",
+    "process": "P09",
+    "story": "S5",
+    "hours": 2,
+    "description": "Read 50 repeat findings against their fault notes, decided the doubtful cases and the change of rule R6 to component level: 32 of 50 right before, 30 of 37 after",
+    "evidence": "https://github.com/Aleycode/fleetcheck/commit/cd57e487d3cd9024b3c8353565cbac95312595ca",
+    "kind": "work",
+    "ref": "",
+    "prev": "e0306f7de0ff44231e546a296b15f3a53890f730cb43df6052172be58c5d371c",
+    "hash": "d07dd557d58be9d1aa14f50b2e6d2377be7bd48efe0c0c499b27c84c8a7ad737"
    }
   ],
   "repoCheck": {
