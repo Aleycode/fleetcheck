@@ -119,7 +119,10 @@ def chronic_evidence() -> str:
     }"""
 
 
-@rule("R6", f"A closed fault whose system fails again within {REPEAT_WINDOW_DAYS} days did not hold")
+# The repeat rule asks for the same component, not only the same system. When
+# 50 findings of the system-level rule were read against their notes, 32 were
+# the same fault coming back; of the 37 that shared a component, 30 were.
+@rule("R6", f"A closed fault whose component fails again within {REPEAT_WINDOW_DAYS} days did not hold")
 def repeat_after_repair() -> str:
     return f"""
     CONSTRUCT {{
@@ -128,10 +131,12 @@ def repeat_after_repair() -> str:
             fleet:basedOn ?earlier, ?later ; fleet:inferredBy rule:R6 .
     }}
     WHERE {{
-        ?earlier fleet:vehicle ?vehicle ; fleet:concernsSystem ?system ;
+        ?earlier fleet:vehicle ?vehicle ; fleet:hasComplaint/fleet:aboutComponent ?component ;
                  fleet:status "{CLOSED}" ; fleet:dayNumber ?day1 .
-        ?later   fleet:vehicle ?vehicle ; fleet:concernsSystem ?system ; fleet:dayNumber ?day2 .
-        ?system fleet:isFault true .
+        ?later   fleet:vehicle ?vehicle ; fleet:hasComplaint/fleet:aboutComponent ?component ;
+                 fleet:dayNumber ?day2 .
+        ?component skos:broader* ?system .
+        ?system skos:topConceptOf c:components ; fleet:isFault true .
         FILTER (?day2 > ?day1 && ?day2 - ?day1 <= {REPEAT_WINDOW_DAYS})
         BIND (IRI(CONCAT(STR(?later), "/repeat/", STRAFTER(STR(?system), STR(c:)))) AS ?finding)
     }}"""

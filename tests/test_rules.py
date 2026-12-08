@@ -81,6 +81,17 @@ def test_closed_fault_that_returns_within_the_window_did_not_hold(taxonomy, matc
     assert findings(graph, FLEET.RepeatAfterRepair) == {(vehicle_code("A", SALT), C.Iklimlendirme)}
 
 
+def test_another_part_of_the_same_system_is_not_a_repeat(taxonomy, matcher):
+    # Found by reading 50 repeat findings: a blown bulb and a charging warning
+    # are both electrical, but the second is not the first coming back.
+    rows = [
+        row(1, "A", 1000, "FAR AMPULÜ PATLAK", "01.09.2026 10:00"),
+        row(2, "A", 1300, "ŞARJ SİSTEMİ UYARISI VERİYOR", "09.09.2026 10:00"),
+    ]
+    graph, _ = reasoned(taxonomy, matcher, rows)
+    assert not findings(graph, FLEET.RepeatAfterRepair)
+
+
 def test_open_safety_critical_fault(taxonomy, matcher):
     rows = [
         row(1, "A", 1000, "FREN TUTMUYOR", "01.09.2026 10:00", status="Araç Serviste"),

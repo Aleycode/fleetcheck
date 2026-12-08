@@ -59,8 +59,8 @@ If a column is missing, the tool names it, writes nothing and exits with code 2.
 4. **Chronic faults**: a vehicle whose same system failed on three or more
    different days of the export. Body and mirror damage is left out: the unit
    does not count an accident and its follow-up as a chronic fault.
-5. **Repairs that did not hold**: a closed fault whose system failed again
-   within fourteen days.
+5. **Repairs that did not hold**: a closed fault whose same component failed
+   again within fourteen days.
 6. **Open safety-critical faults**: brake, tyre, running gear or siren faults
    whose status is not closed.
 7. **Share of each brand's records by system**.
@@ -68,8 +68,8 @@ If a column is missing, the tool names it, writes nothing and exits with code 2.
    lower than an earlier record of the same vehicle.
 9. **Rules applied**.
 
-Findings are candidates to look at, not verdicts. Rules 4 and 5 work at the
-level of a whole system, so two different engine faults count as a repeat.
+Findings are candidates to look at, not verdicts. A chronic fault is counted
+for a whole system; a repair that did not hold needs the same component twice.
 Vehicles appear as codes such as `V0F71213D`; the same plate always gets the
 same code on the same computer, because the key is kept in `data/raw/.salt`.
 

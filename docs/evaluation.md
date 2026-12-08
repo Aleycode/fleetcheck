@@ -9,7 +9,7 @@ and stay on the developer's computer; this file gives only counts.
 | O1 | Records linked to at least one concept | 95% or more | 97.2% in the first run, 98.6% after the review queue was answered | yes |
 | O2 | Sampled links judged correct | 90 of 100 or more | 92 of 100 | yes |
 | O3 | Chronic findings confirmed by reading their records | 80% or more | 86 of 95 (90.5%) | yes |
-| O4 | Findings that name their records and their rule | 100% | 450 of 450 | yes |
+| O4 | Findings that name their records and their rule | 100% | 344 of 344 | yes |
 | O5 | Wordings left in the review queue | 40 or fewer | 110 before, 40 after | yes |
 | O6 | Plates, names and raw text in the graph and the repository | 0 | 0 | yes |
 
@@ -101,8 +101,8 @@ read as part of the siren).
 
 ## O4: every finding can be traced
 
-A SPARQL count over `graph.ttl` of the last run: 80 chronic findings and 370 repeat
-findings, 450 in all, each with at least one `fleet:basedOn` record and a
+A SPARQL count over `graph.ttl` of the last run: 80 chronic findings and 264 repeat
+findings, 344 in all, each with at least one `fleet:basedOn` record and a
 `fleet:inferredBy` rule.
 
 ## O6: personal data
@@ -111,6 +111,31 @@ findings, 450 in all, each with at least one `fleet:basedOn` record and a
   tracked files (it runs on every push) and nothing in `graph.ttl`.
 - None of the export's 833 driver names occurs in `graph.ttl` or in a tracked file.
 - The code imports no database library and opens no network connection.
+
+## The repeat rule read by hand (8 December)
+
+Rule R6 had not been checked. Fifty of its 370 September findings were drawn at
+random (seed 2026); for each, the note of the closed fault and the note that
+followed within fourteen days were read side by side. The question was whether
+the second note is the first fault coming back. Three doubtful rows were
+decided by the developer.
+
+| | Findings | Same fault came back |
+|---|---|---|
+| All fifty (rule at system level) | 50 | 32 (64%) |
+| Both records name the same component | 37 | 30 (81%) |
+| Only the system is the same | 13 | 2 |
+
+The rule now asks for the same component in both records. On the sample this
+keeps 30 of the 32 right findings and drops 11 of the 18 wrong ones. A test
+holds the case that showed the fault (a blown bulb followed by a charging
+warning). Seven wrong findings remain even with the same component, for
+example two different tyre faults ten days apart.
+
+| Repeat findings | System level | Component level |
+|---|---|---|
+| September 2026 | 370 | 264 |
+| October 2026 | 432 | 292 |
 
 ## A second month: October 2026
 
@@ -124,7 +149,7 @@ labels were those of the September work.
 | Records linked to a concept | 98.6% | 95.6% |
 | Wordings left in the review queue | 40 | 177 |
 | Chronic findings (vehicles) | 80 (67) | 81 (70) |
-| Repeat findings | 370 | 432 |
+| Repeat findings (component level) | 264 | 292 |
 | Open safety-critical records | 41 | 36 |
 | Records with mileage lower than an earlier record | 80 | 115 |
 | Run time | about 40 s | about 45 s |
@@ -139,7 +164,7 @@ affected. The October links and findings were not judged by hand.
 | | |
 |---|---|
 | Run time for 1,702 records | about 40 s on a laptop |
-| Tests | 46, all on synthetic rows |
+| Tests | 47, all on synthetic rows |
 | Open safety-critical records | 41 (37 with the status "Açm Servis Yönlendirmedi", 4 "Araç Serviste") |
 | Records with mileage lower than an earlier record | 80 |
 | Records with unreadable mileage | 5 |
@@ -151,4 +176,5 @@ affected. The October links and findings were not judged by hand.
 - Precision was measured on links, not on whole notes: a note with a fault the
   tool did not see is not counted as an error here. The unlinked share (1.4% of
   records) is the only measure of what was missed.
-- The repeat findings (rule R6) were not read by hand.
+- The repeat findings were read on a sample of fifty from one month; the
+  component-level rule itself was not sampled again after the change.
