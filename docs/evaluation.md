@@ -202,3 +202,8 @@ across exports a record is named by its period and row.
   records) is the only measure of what was missed.
 - The repeat findings were read on a sample of fifty from one month; the
   component-level rule itself was not sampled again after the change.
+- The findings that cross the two exports (rules R7 and R8) were counted and
+  checked against an independent count in Python. They have not been sampled
+  by hand yet, so the share of the 64 repeats that are the same fault is
+  still to be measured; tyres are where a second look is most useful, since
+  a second puncture is not a repair that failed.
