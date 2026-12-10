@@ -16,6 +16,8 @@ fleet:Finding      a owl:Class ; rdfs:label "Finding"@en ;
     rdfs:comment "A conclusion inferred by a rule, never typed by a clerk."@en .
 fleet:ChronicFault         a owl:Class ; rdfs:subClassOf fleet:Finding ; rdfs:label "Chronic fault"@en .
 fleet:RepeatAfterRepair    a owl:Class ; rdfs:subClassOf fleet:Finding ; rdfs:label "Repeat after repair"@en .
+fleet:PersistentFault      a owl:Class ; rdfs:subClassOf fleet:Finding ; rdfs:label "Persistent fault"@en ;
+    rdfs:comment "A chronic fault of the same vehicle and system in more than one export."@en .
 fleet:SafetyCriticalFault  a owl:Class ; rdfs:label "Safety-critical fault"@en .
 fleet:OpenSafetyCriticalFault a owl:Class ; rdfs:subClassOf fleet:SafetyCriticalFault ;
     rdfs:label "Open safety-critical fault"@en .
@@ -58,5 +60,9 @@ fleet:CheckRun   a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Check
     rdfs:comment "One execution of the tool on one export."@en .
 fleet:Export     a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Export"@en ;
     rdfs:comment "A Portal fault list, known only by the SHA-256 of its bytes."@en .
+fleet:ExportGraph a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Export graph"@en ;
+    rdfs:comment "The named graph that holds one export's records and what the rules concluded from them alone."@en .
+fleet:period     a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:comment "The month most of an export's records fall in, as yyyy-mm."@en .
 fleet:sha256     a owl:DatatypeProperty ; rdfs:range xsd:string .
 fleet:toolVersion a owl:DatatypeProperty ; rdfs:range xsd:string .

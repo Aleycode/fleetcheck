@@ -1,9 +1,10 @@
 # fleetcheck user guide
 
-fleetcheck reads one month of the Portal's fault list and writes a report of
+fleetcheck reads a month of the Portal's fault list and writes a report of
 what the free-text fault notes say: faults by system, vehicles with a chronic
 fault, repairs that did not hold, open safety-critical faults and records with
-an impossible mileage. It is a standalone tool: it never connects to the Portal.
+an impossible mileage. Given several months, it also reports what only they
+together show. It is a standalone tool: it never connects to the Portal.
 
 ## 1. Install
 
@@ -105,9 +106,46 @@ To see how one note is read:
 .venv/bin/fleetcheck explain "SOL ARKA LASTİKTE ÇİVİ VAR"
 ```
 
-## 7. Change a rule or add one
+## 7. Read several months together
+
+```
+.venv/bin/fleetcheck history data/raw/september.xlsx data/raw/october.xlsx
+```
+
+takes two or more exports, in any order, and writes two files into
+`data/out/history/`. It takes about a minute for two months.
+
+| File | What it is |
+|---|---|
+| `history.md` | what only the exports together show |
+| `history.trig` | the dataset: one named graph for each export, one for the findings that cross them |
+
+Each export becomes a named graph called after the month most of its records
+fall in (`graph/2026-09`). The graph holds that export's records and exactly
+the findings `fleetcheck run` draws from it alone. The No column of an export
+is only a row number, so a record is written `2026-09 #17`: row 17 of the
+September export. A row that an earlier export already holds (same vehicle,
+same minute, same mileage) is the same record and keeps its first name.
+
+The report has five sections:
+
+1. **Exports loaded**, with the rows an earlier export already held.
+2. **Faults by system, export by export**, with the change of each system's share.
+3. **Persistent faults** (rule R7): the same system of the same vehicle is
+   chronic in more than one export. Below it, the vehicles that are chronic in
+   every export whatever the system.
+4. **Repairs that did not hold across two exports** (rule R8): closed in one
+   export, the same component failed again within fourteen days in the next.
+   A run on one export cannot see these.
+5. **Rules that cross exports**.
+
+Two exports of the same month are refused: the tool says so, writes nothing
+and exits with code 2.
+
+## 8. Change a rule or add one
 
 Rules live in `src/fleetcheck/rules.py`. Each is a function that returns a
 SPARQL `CONSTRUCT` query and carries the `@rule` decorator. The thresholds
 (three days, fourteen days) are constants at the top of that file. After a
-change run `.venv/bin/pytest`.
+change run `.venv/bin/pytest`. Rules R7 and R8 are registered in the same
+file with `CROSS_RULES`; they read several named graphs with `GRAPH`.

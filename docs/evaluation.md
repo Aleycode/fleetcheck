@@ -159,20 +159,44 @@ the month the labels were tuned on. The October export has five columns more
 than the September one; the tool finds its columns by name and was not
 affected. The October links and findings were not judged by hand.
 
+## Two months in one dataset (10 December)
+
+`fleetcheck history` loaded the September and October exports as two named
+graphs and ran the two rules that cross them.
+
+| | |
+|---|---|
+| Records | 1,702 and 1,916; 15 rows of the October export were already in the September export (1 October) and are one record each |
+| Persistent faults (R7: same vehicle, same system, chronic in both months) | 2, both on one vehicle |
+| Vehicles with a chronic fault in both months, whatever the system | 12 |
+| Repeats across the two exports (R8) | 64 findings on 61 October records |
+| Largest change of a system's share | tyres and rims, 14.3% of records to 21.6% |
+| Run time | about 65 s |
+
+Of 80 and 81 chronic faults only two are the same vehicle and system in both
+months: a system that fails on three days of one month rarely does so again
+the next month, while twelve vehicles are chronic both months in different
+systems. The 64 repeats across the month boundary are findings neither
+single-month run can make.
+
+The export's No column turned out to be a row number, not a fault number of
+the Portal: both exports start at 1. Inside one export it still names a record;
+across exports a record is named by its period and row.
+
 ## Other numbers
 
 | | |
 |---|---|
 | Run time for 1,702 records | about 40 s on a laptop |
-| Tests | 47, all on synthetic rows |
+| Tests | 56, all on synthetic rows |
 | Open safety-critical records | 41 (37 with the status "Açm Servis Yönlendirmedi", 4 "Araç Serviste") |
 | Records with mileage lower than an earlier record | 80 |
 | Records with unreadable mileage | 5 |
 
 ## What these numbers do not show
 
-- One month of data. Three days in a month is a low bar for "chronic", and a
-  repeat within fourteen days can be a different fault of the same system.
+- Two months of data. Three days in a month is a low bar for "chronic", and a
+  repeat within fourteen days can be a different fault of the same component.
 - Precision was measured on links, not on whole notes: a note with a fault the
   tool did not see is not counted as an error here. The unlinked share (1.4% of
   records) is the only measure of what was missed.

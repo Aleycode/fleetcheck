@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from rdflib import Graph
+from rdflib import Dataset, Graph
 from rdflib.namespace import SKOS
 
 from .graph import ImportStats
@@ -95,7 +95,7 @@ def findings(graph: Graph) -> str:
 
     rows = q(FINDINGS)
     out = ["# Findings and the records they rest on", "",
-           "Record numbers are the Portal's fault numbers; vehicles are codes, not plates.", ""]
+           "Record numbers are the row numbers in the export's No column; vehicles are codes, not plates.", ""]
     for kind, title in ((FLEET.ChronicFault, "Chronic faults"), (FLEET.RepeatAfterRepair, "Repairs that did not hold")):
         mine = [r for r in rows if r.kind == kind]
         out += [f"## {title} ({len(mine)})", "",
@@ -170,4 +170,126 @@ def build(graph: Graph, stats: ImportStats, violations: list[Violation], added: 
 
     out += ["## 9. Rules applied", "",
             _table(["Rule", "Meaning", "New triples"], [[r.id, r.title, added.get(r.id, 0)] for r in RULES]), ""]
+    return "\n".join(out)
+
+
+# --- several exports in one dataset -------------------------------------------------
+
+TREND = """
+SELECT ?period ?label (COUNT(DISTINCT ?record) AS ?records) WHERE {
+    ?graph fleet:period ?period .
+    GRAPH ?graph { ?record fleet:concernsSystem ?system . }
+    ?system skos:prefLabel ?label ; fleet:isFault true .
+} GROUP BY ?period ?label"""
+
+PERSISTENT = """
+SELECT ?vehicle ?brand ?label ?period ?days
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?record), "record/"); separator=", ") AS ?records) WHERE {
+    ?finding a fleet:PersistentFault ; fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system .
+    ?system skos:prefLabel ?label .
+    ?graph fleet:period ?period .
+    GRAPH ?graph {
+        ?chronic a fleet:ChronicFault ; fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system ;
+                 fleet:recordCount ?days ; fleet:basedOn ?record .
+    }
+    OPTIONAL { ?vehicle fleet:brand ?brand }
+} GROUP BY ?vehicle ?brand ?label ?period ?days ORDER BY ?label ?vehicle ?period"""
+
+ACROSS_REPEATS = """
+SELECT ?vehicle ?label ?earlier ?later ?gap WHERE {
+    ?finding a fleet:RepeatAfterRepair ; fleet:inferredBy rule:R8 ;
+             fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system ; fleet:basedOn ?earlier, ?later .
+    ?earlier fleet:dayNumber ?day1 . ?later fleet:dayNumber ?day2 .
+    FILTER (?day2 > ?day1 && STRSTARTS(STR(?finding), CONCAT(STR(?later), "/")))
+    BIND (?day2 - ?day1 AS ?gap)
+    ?system skos:prefLabel ?label .
+} ORDER BY ?label ?vehicle ?gap"""
+
+CHRONIC_EVERY_EXPORT = """
+SELECT ?vehicle ?brand ?period (GROUP_CONCAT(DISTINCT ?label; separator=", ") AS ?systems) WHERE {
+    ?graph fleet:period ?period .
+    GRAPH ?graph { ?finding a fleet:ChronicFault ; fleet:aboutVehicle ?vehicle ; fleet:aboutSystem ?system . }
+    ?system skos:prefLabel ?label .
+    OPTIONAL { ?vehicle fleet:brand ?brand }
+    FILTER NOT EXISTS {
+        ?other fleet:period ?missing .
+        FILTER NOT EXISTS { GRAPH ?other { ?any a fleet:ChronicFault ; fleet:aboutVehicle ?vehicle . } }
+    }
+} GROUP BY ?vehicle ?brand ?period ORDER BY ?vehicle ?period"""
+
+CHRONIC_PER_PERIOD = """
+SELECT ?period (COUNT(DISTINCT ?finding) AS ?findings) WHERE {
+    ?graph fleet:period ?period .
+    GRAPH ?graph { ?finding a fleet:ChronicFault . }
+} GROUP BY ?period"""
+
+
+def _record(iri: object) -> str:
+    """d:record/2026-09/17 is row 17 of the September export."""
+    period, _, number = str(iri).split("record/", 1)[1].partition("/")
+    return f"{period} #{number}"
+
+
+def history(dataset: Dataset, periods: list, added: dict[str, int]) -> str:
+    """What only several exports together can show, every table from a query over the named graphs."""
+    from .rules import CROSS_RULES, RULE
+
+    def q(query: str) -> list:
+        return list(dataset.query(query, initNs={**NS, "rule": RULE}))
+
+    names = [p.name for p in periods]
+    chronic = {str(r.period): int(r.findings) for r in q(CHRONIC_PER_PERIOD)}
+    out = ["# Fleet fault knowledge graph: several exports together", "",
+           "Each export is a named graph. Record numbers are `period #row`: the row number in that",
+           "export's No column. Vehicles are codes, not plates.", "",
+           "## 1. Exports loaded", "",
+           _table(["Period", "Records", "Already in an earlier export", "Linked", "Chronic faults"],
+                  [[p.name, p.stats.records, p.stats.seen_before, f"{p.stats.coverage:.1%}", chronic.get(p.name, 0)]
+                   for p in periods]), ""]
+
+    counts: dict[str, dict[str, int]] = {}
+    for r in q(TREND):
+        counts.setdefault(str(r.label), {})[str(r.period)] = int(r.records)
+    totals = {p.name: p.stats.records for p in periods}
+    rows = []
+    for label, by in counts.items():
+        shares = [by.get(n, 0) / totals[n] for n in names]
+        rows.append((shares[-1] - shares[0], [label] + [f"{by.get(n, 0)} ({s:.1%})" for n, s in zip(names, shares)]
+                     + [f"{(shares[-1] - shares[0]) * 100:+.1f}"]))
+    rows.sort(key=lambda item: -item[0])
+    out += ["## 2. Faults by system, export by export", "",
+            "Records and their share of the export; the last column is the change of that share in",
+            "percentage points from the first export to the last.", "",
+            _table(["System"] + names + ["Change"], [cells for _, cells in rows]), ""]
+
+    def rows_of(records: object, period: str) -> str:
+        keys = sorted((r.partition("/")[0], int(r.partition("/")[2])) for r in str(records).split(", "))
+        return ", ".join(f"#{n}" if p == period else f"{p} #{n}" for p, n in keys)
+
+    cases: dict[tuple[str, str], dict] = {}
+    for r in q(PERSISTENT):
+        case = cases.setdefault((str(r.label), _code(r.vehicle)), {"brand": r.brand or "", "periods": {}})
+        case["periods"][str(r.period)] = f"{r.days} ({rows_of(r.records, str(r.period))})"
+    every: dict[str, dict] = {}
+    for r in q(CHRONIC_EVERY_EXPORT):
+        every.setdefault(_code(r.vehicle), {"brand": r.brand or "", "periods": {}})["periods"][str(r.period)] = r.systems
+    out += [f"## 3. Persistent faults (rule R7): {len(cases)}", "",
+            "The same system of the same vehicle is a chronic fault in more than one export.", "",
+            _table(["Vehicle", "Brand", "System"] + [f"{n}: days (rows)" for n in names] + ["Rule"],
+                   [[vehicle, case["brand"], label] + [case["periods"].get(n, "-") for n in names] + ["R7"]
+                    for (label, vehicle), case in sorted(cases.items())]), "",
+            f"Vehicles with a chronic fault in every export, whatever the system: **{len(every)}**", "",
+            _table(["Vehicle", "Brand"] + [f"{n}: chronic systems" for n in names],
+                   [[vehicle, case["brand"]] + [case["periods"].get(n, "-") for n in names]
+                    for vehicle, case in sorted(every.items())]), ""]
+
+    repeats = q(ACROSS_REPEATS)
+    out += [f"## 4. Repairs that did not hold across two exports (rule R8): {len({r.later for r in repeats})} records", "",
+            "Closed in one export; the same component failed again within fourteen days in the next.",
+            "A run on one export cannot see these. One row for each closed record the later one repeats.", "",
+            _table(["Vehicle", "System", "Closed record", "Came back as", "Days between", "Rule"],
+                   [[_code(r.vehicle), r.label, _record(r.earlier), _record(r.later), r.gap, "R8"] for r in repeats]), ""]
+
+    out += ["## 5. Rules that cross exports", "",
+            _table(["Rule", "Meaning", "New triples"], [[r.id, r.title, added.get(r.id, 0)] for r in CROSS_RULES]), ""]
     return "\n".join(out)

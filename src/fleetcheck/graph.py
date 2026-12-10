@@ -34,13 +34,24 @@ class ImportStats:
     complaints: int = 0
     methods: dict[str, int] = field(default_factory=dict)
     unlinked: list[tuple[str, str]] = field(default_factory=list)  # (record number, wording)
+    seen_before: int = 0  # rows an earlier export already held
+    keys: dict[tuple[str, str, str], URIRef] = field(default_factory=dict)
 
     @property
     def coverage(self) -> float:
         return self.linked / self.records if self.records else 0.0
 
 
-def build_graph(rows: Iterable[dict[str, str]], matcher: Matcher, salt: bytes) -> tuple[Graph, ImportStats]:
+def build_graph(rows: Iterable[dict[str, str]], matcher: Matcher, salt: bytes, prefix: str = "",
+                known: dict[tuple[str, str, str], URIRef] | None = None) -> tuple[Graph, ImportStats]:
+    """One export as a graph.
+
+    The export's No column is only a row number, so two exports both have a
+    row 1. When several exports are loaded, `prefix` (the export's period)
+    keeps their records apart, and `known` holds the records of the earlier
+    exports: a row with the same vehicle, minute and mileage is the same
+    record and keeps the name it already has.
+    """
     graph = Graph()
     graph.bind("fleet", FLEET)
     graph.bind("c", CONCEPT)
@@ -50,8 +61,15 @@ def build_graph(rows: Iterable[dict[str, str]], matcher: Matcher, salt: bytes) -
     for row in rows:
         stats.records += 1
         number = row.get("No") or str(stats.records)
-        record = DATA[f"record/{number}"]
-        vehicle = DATA[f"vehicle/{vehicle_code(row.get('Plaka', ''), salt)}"]
+        code = vehicle_code(row.get("Plaka", ""), salt)
+        vehicle = DATA[f"vehicle/{code}"]
+        key = (code, row.get("Arıza Tarihi", ""), row.get("KM", ""))
+        record = (known or {}).get(key)
+        if record is None:
+            record = DATA[f"record/{prefix}/{number}" if prefix else f"record/{number}"]
+        else:
+            stats.seen_before += 1
+        stats.keys[key] = record
 
         graph.add((record, RDF.type, FLEET.FaultRecord))
         graph.add((record, FLEET.vehicle, vehicle))
@@ -76,7 +94,7 @@ def build_graph(rows: Iterable[dict[str, str]], matcher: Matcher, salt: bytes) -
         for index, complaint in enumerate(complaints, start=1):
             stats.complaints += 1
             stats.methods[complaint.method] = stats.methods.get(complaint.method, 0) + 1
-            node: URIRef = DATA[f"record/{number}/complaint/{index}"]
+            node = URIRef(f"{record}/complaint/{index}")
             graph.add((record, FLEET.hasComplaint, node))
             graph.add((node, RDF.type, FLEET.Complaint))
             graph.add((node, FLEET.aboutComponent, complaint.component))

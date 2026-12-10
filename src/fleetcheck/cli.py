@@ -1,4 +1,4 @@
-"""Command line: fleetcheck run | sample | learn | explain."""
+"""Command line: fleetcheck run | history | sample | learn | explain."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,8 @@ from .graph import build_graph
 from .learn import learn as learn_labels
 from .matcher import Matcher
 from .provenance import record_run
-from .report import build as build_report, findings as build_findings
+from .history import build_dataset
+from .report import build as build_report, findings as build_findings, history as build_history
 from .rules import infer
 from .taxonomy import Taxonomy
 from .validate import check
@@ -56,6 +57,34 @@ def run(args: argparse.Namespace) -> int:
     write_sheet(args.out / "review_queue.xlsx",
                 ["record", "wording", "concept (fill in to teach the taxonomy)"],
                 ([number, wording, ""] for number, wording in stats.unlinked), title="Review queue")
+    log.info("wrote %s in %.1f s", args.out, time.perf_counter() - started)
+    return 0
+
+
+def history(args: argparse.Namespace) -> int:
+    """Load several exports as named graphs and report what only they together show."""
+    started = time.perf_counter()
+    exports = []
+    for path in args.exports:
+        rows = list(read_rows(path))
+        missing = sorted(REQUIRED_COLUMNS - set(rows[0])) if rows else sorted(REQUIRED_COLUMNS)
+        if missing:
+            log.error("%s has no column %s; nothing was checked", path.name, ", ".join(missing))
+            return 2
+        exports.append((path, rows))
+    try:
+        dataset, periods, added = build_dataset(exports, Taxonomy.load(), _salt(args.salt))
+    except ValueError as problem:
+        log.error("%s; nothing was written", problem)
+        return 2
+    for period in periods:
+        log.info("%s: %d records, %d already in an earlier export", period.name, period.stats.records,
+                 period.stats.seen_before)
+    log.info("rules across exports added %d triples", sum(added.values()))
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    dataset.serialize(args.out / "history.trig", format="trig")
+    (args.out / "history.md").write_text(build_history(dataset, periods, added), encoding="utf-8")
     log.info("wrote %s in %.1f s", args.out, time.perf_counter() - started)
     return 0
 
@@ -108,6 +137,12 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--out", type=Path, default=Path("data/out"))
     run_parser.add_argument("--salt", type=Path, default=Path("data/raw/.salt"))
     run_parser.set_defaults(handler=run)
+
+    history_parser = commands.add_parser("history", help="load several exports as named graphs and reason across them")
+    history_parser.add_argument("exports", type=Path, nargs="+", help="two or more Portal fault lists (.xlsx)")
+    history_parser.add_argument("--out", type=Path, default=Path("data/out/history"))
+    history_parser.add_argument("--salt", type=Path, default=Path("data/raw/.salt"))
+    history_parser.set_defaults(handler=history)
 
     sample_parser = commands.add_parser("sample", help="draw complaints for judging the linker by hand")
     sample_parser.add_argument("export", type=Path)

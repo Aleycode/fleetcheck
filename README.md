@@ -17,6 +17,7 @@ SEN0414 Advanced Programming, 2026-2027 Fall.
 | Import | reads the Excel export with openpyxl, hashes the plate | RDF with RDFLib, `ontology/fleet.ttl` |
 | Reasoning | `@rule` decorator registers rules, fixed-point loop | SPARQL `CONSTRUCT`, `skos:broader*` |
 | Quality gate | collects the results | SHACL shapes in `shapes/`, pySHACL |
+| Several months | reads each export into its own named graph, names a record both exports hold once | RDF dataset (TriG), `GRAPH` patterns, PROV-O |
 | Report | writes Markdown, and the review queue as Excel with openpyxl | every table is a SPARQL query |
 
 ## Use
@@ -24,6 +25,7 @@ SEN0414 Advanced Programming, 2026-2027 Fall.
 ```
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/fleetcheck run data/raw/<export>.xlsx     # writes data/out/
+.venv/bin/fleetcheck history data/raw/<september>.xlsx data/raw/<october>.xlsx  # what only two months together show
 .venv/bin/fleetcheck explain "SOL ARKA LASTİKTE ÇİVİ VAR"
 .venv/bin/fleetcheck sample data/raw/<export>.xlsx  # 100 links to judge by hand
 .venv/bin/fleetcheck learn data/out/review_queue.xlsx  # answered wordings become labels
